@@ -110,4 +110,19 @@ class SecretManagerClientTest {
             assertThrows(NullPointerException.class, () -> client.addVersion("a", null));
         }
     }
+
+    @Test
+    void theExceptionsRefuseANullMessageOrNameAndAcceptANullVersionOrCause() {
+        assertThrows(NullPointerException.class, () -> new SecretManagerException(null));
+        assertThrows(NullPointerException.class, () -> new SecretManagerException(null, new RuntimeException()));
+        assertThrows(NullPointerException.class, () -> new SecretNotFoundException(null, "1"));
+        assertThrows(NullPointerException.class, () -> new SecretNotFoundException(null, null));
+
+        assertNull(new SecretManagerException("failed", null).getCause());
+        SecretNotFoundException latest = new SecretNotFoundException("db-password", null, null);
+        assertNull(latest.secretVersion());
+        assertEquals("Secret 'db-password' not found", latest.getMessage());
+        assertEquals("Secret 'db-password' version '2' not found",
+                new SecretNotFoundException("db-password", "2").getMessage());
+    }
 }

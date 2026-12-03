@@ -327,7 +327,7 @@ public final class Http {
         private enum State { HEAD, BODY, SIZE, SIZE_END, DATA, DATA_CR, DATA_LF, TRAILER, TRAILER_LINE, DONE }
 
         private final ByteArrayOutputStream head = new ByteArrayOutputStream();
-        private MemorySegment out;
+        private @Nullable MemorySegment out;
         private int tail;
         private State state = State.HEAD;
         private int status;

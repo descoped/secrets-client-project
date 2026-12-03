@@ -45,12 +45,16 @@ public class SecretNotFoundException extends SecretManagerException {
      * @throws NullPointerException if {@code secretName} is {@code null}
      */
     public SecretNotFoundException(String secretName, @Nullable String secretVersion, @Nullable Throwable cause) {
-        super(secretVersion == null
-                ? "Secret '" + Objects.requireNonNull(secretName, "secretName") + "' not found"
-                : "Secret '" + Objects.requireNonNull(secretName, "secretName") + "' version '" + secretVersion
-                        + "' not found", cause);
+        super(message(secretName, secretVersion), cause);
         this.secretName = secretName;
         this.secretVersion = secretVersion;
+    }
+
+    private static String message(String secretName, @Nullable String secretVersion) {
+        Objects.requireNonNull(secretName, "secretName");
+        return secretVersion == null
+                ? "Secret '" + secretName + "' not found"
+                : "Secret '" + secretName + "' version '" + secretVersion + "' not found";
     }
 
     /**

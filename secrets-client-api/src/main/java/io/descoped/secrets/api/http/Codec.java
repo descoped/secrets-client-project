@@ -199,11 +199,11 @@ public final class Codec {
     /** Walks a JSON string's content once, writing (or only counting) the unescaped bytes. */
     private static final class Unescaper {
         private final MemorySegment src;
-        private final MemorySegment dst;
+        private final @Nullable MemorySegment dst;
         private long in;
         private long out;
 
-        Unescaper(MemorySegment src, MemorySegment dst) {
+        Unescaper(MemorySegment src, @Nullable MemorySegment dst) {
             this.src = src;
             this.dst = dst;
         }
@@ -298,7 +298,7 @@ public final class Codec {
             return cp < 0x10000 ? 3 : 4;
         }
 
-        private static long putUtf8(MemorySegment dst, long out, int cp) {
+        private static long putUtf8(@Nullable MemorySegment dst, long out, int cp) {
             int length = utf8Length(cp);
             if (dst != null) {
                 switch (length) {

@@ -3,6 +3,7 @@ package io.descoped.secrets.api;
 import io.descoped.secrets.api.internal.GuardedSlab;
 import io.descoped.secrets.api.internal.Native;
 import io.descoped.secrets.api.internal.NativeException;
+import org.jspecify.annotations.Nullable;
 import io.descoped.secrets.api.internal.PlainSlab;
 import io.descoped.secrets.api.internal.Slab;
 import io.descoped.secrets.api.internal.Utf8;
@@ -450,7 +451,8 @@ public final class SecretMemory implements AutoCloseable {
     static final class Pool {
         private static final long PLAIN_SLAB_SIZE = 4096;
 
-        private final Native os;
+        /** {@code null} when guarded memory is off ({@code secrets.memory.guard=off}). */
+        private final @Nullable Native os;
         private final boolean lockRequired;
         /** Whether slabs use {@code memfd_secret} memory where the kernel offers it. */
         private final boolean hide;
@@ -460,7 +462,7 @@ public final class SecretMemory implements AutoCloseable {
         private volatile boolean closed;
         private volatile boolean closedExplicitly;
 
-        private Pool(Native os, boolean lockRequired, boolean hide) {
+        private Pool(@Nullable Native os, boolean lockRequired, boolean hide) {
             this.os = os;
             this.lockRequired = lockRequired;
             this.hide = hide;

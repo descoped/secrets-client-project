@@ -59,10 +59,6 @@ over TLS too, proven by heap-dump tests for every path. A breaking release: see
 
 ### Changed
 
-- service-provider-api 3.1.1.
-- `SecretManagerException` and `SecretNotFoundException` throw `NullPointerException` for a `null` message or
-  secret name.
-
 - Java 25 or later (was 17).
 - `SecretManagerClient` reads and writes only `Secret`s: `read(name)`, `read(name, version)` and
   `addVersion(name, Secret)` are what is left besides `close()` and `create`. A provider implements `read(String,
@@ -80,6 +76,9 @@ over TLS too, proven by heap-dump tests for every path. A breaking release: see
 - Linux or macOS only, on x86_64 or aarch64: elsewhere, including Windows, a client refuses to start unless
   `secrets.memory.guard=off`.
 - A token with a control character (such as a line break) is refused before it is sent, so it cannot inject a header.
+- `SecretManagerException` and `SecretNotFoundException` throw `NullPointerException` for a `null` message or
+  secret name.
+- service-provider-api 3.1.1.
 
 ### Removed
 

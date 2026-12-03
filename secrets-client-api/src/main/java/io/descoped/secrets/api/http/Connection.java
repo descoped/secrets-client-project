@@ -89,7 +89,7 @@ abstract sealed class Connection implements AutoCloseable {
         throw (UnknownHostException) result.get();
     }
 
-    static void closeQuietly(SocketChannel channel, Selector selector) {
+    static void closeQuietly(SocketChannel channel, @Nullable Selector selector) {
         try {
             channel.close();
         } catch (IOException _) {
