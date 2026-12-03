@@ -51,19 +51,11 @@ change to the API or to a provider's documented behaviour needs a new major vers
   reported the same way by every provider.
 - **Always the latest stable version** of every library, plugin and action. Pre-releases only on request. Old and
   outdated code and configuration is removed, not carried along.
-- **Releases only with the owner's go-ahead.** A release (`release:prepare`/`release:perform`, an upload to the
-  Central Portal) is made by the owner or on his explicit word, and `CHANGELOG.md` gets its entry first.
-- **Publishing.** Releases go only to Maven Central, by hand, through the Central Portal (profiles `central,sign`),
-  tagged `v<version>` (`v4.0.0` is the first; older tags stay), as [RELEASING.md](../RELEASING.md)
-  describes; the `central` profile's enforcer refuses a SNAPSHOT version or a SNAPSHOT dependency. CI publishes nothing to
-  Maven Central. Maven 3.10 sends a server's credentials only to the hosts it knows for that id, and the id `central`
-  is bound to Maven Central, so the server `central` in `~/.m2/settings.xml` must list `https://central.sonatype.com`
-  in `repositoryOrigins`.
-- **SNAPSHOTs** go only to maven.descoped.io (Descoped's AWS CodeArtifact), from CI's `snapshot` job: on a push to
-  master, or by `workflow_dispatch` on a branch as `X.Y.Z-<branch>-SNAPSHOT`. The job names the target on its
-  command line (`-DaltSnapshotDeploymentRepository`), and the POM has no `distributionManagement` at all: that is
-  what makes a release version fail to deploy there. Never add one. No AWS account ID or CodeArtifact endpoint in
-  any public file (POM, workflow, deployed POM, CI log).
+- **Publishing.** Releases only by the owner, or on his explicit word, to Maven Central, with `CHANGELOG.md`'s
+  section for the version merged first; SNAPSHOTs only from CI to maven.descoped.io. Never add
+  `<distributionManagement>`, and no AWS account ID or CodeArtifact endpoint in any public file (POM, workflow,
+  deployed POM, CI log). Tags are `v<version>` from `v4.0.0` on; 3.0.0 and the modules' older tags
+  (`secrets-client-api/2.0.3`) stay. How: [RELEASING.md](../RELEASING.md).
 - **SonarCloud**: one project, `descoped_secrets-client-project`, for the whole reactor, with one JaCoCo report over
   every module (`secrets-coverage`, never published), so the providers' tests count for the API module's code.
 

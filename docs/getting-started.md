@@ -46,20 +46,33 @@ The BOM manages the secrets modules only. The modules have no third-party depend
 
 Releases are on Maven Central. **No SNAPSHOT goes to Maven Central.** SNAPSHOTs of `master`, and of a branch when
 run by hand (`X.Y.Z-<branch>-SNAPSHOT`), are published by CI to `https://maven.descoped.io/` after a green build;
-releases never go there. To use one:
+releases never go there. Builds older than the newest are deleted after 14 days, and a branch SNAPSHOT 30 days after
+its last build, so depend on `X.Y.Z-SNAPSHOT`, never on a timestamped build. To use one, put the `<repository>`
+element below in your POM's `<repositories>`, or the whole profile in your `~/.m2/settings.xml`:
 
 ```xml
-<repository>
-    <id>descoped-snapshots-public</id>
-    <url>https://maven.descoped.io/</url>
-    <releases><enabled>false</enabled></releases>
-    <snapshots><enabled>true</enabled></snapshots>
-</repository>
+<profiles>
+    <profile>
+        <id>descoped-snapshots-public</id>
+        <repositories>
+            <repository>
+                <id>descoped-snapshots-public</id>
+                <url>https://maven.descoped.io/</url>
+                <releases>
+                    <enabled>false</enabled>
+                </releases>
+            </repository>
+        </repositories>
+    </profile>
+</profiles>
+<!-- activeProfiles, not activeByDefault: activeByDefault turns off whenever another profile is activated with -P. -->
+<activeProfiles>
+    <activeProfile>descoped-snapshots-public</activeProfile>
+</activeProfiles>
 ```
 
-The id is `descoped-snapshots-public`, not `descoped-snapshots`: a server with that id holds the publishing token,
-and Maven would send it to this URL. A SNAPSHOT keeps only its newest build for long; depend on `X.Y.Z-SNAPSHOT`,
-never on a timestamped build.
+The id is `descoped-snapshots-public`, never `descoped-snapshots`: in CI a server with that id holds the publishing
+token, and Maven would send it to this URL.
 
 ## Modules
 

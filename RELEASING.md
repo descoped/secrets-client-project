@@ -12,16 +12,24 @@ development across repositories. CI's `snapshot` job publishes them after a gree
   it never replaces master's;
 - a pull request or a tag publishes nothing.
 
-The POM has no `<distributionManagement>`, so `deploy` without a target fails, and a release version can never go to
-maven.descoped.io. The job names the target on its command line (`-DaltSnapshotDeploymentRepository`, SNAPSHOTs
-only). The publishing endpoint is in no file of this repository.
+The POM has no `<distributionManagement>`, so `deploy` without a target fails, and a release version can never go
+to maven.descoped.io. The job names the target on its command line (`-DaltSnapshotDeploymentRepository`, SNAPSHOTs
+only). The publishing endpoint is in no file of this repository: CI assumes the role from the organization secret
+`CODEARTIFACT_SNAPSHOTS_ROLE_ARN`, looks up the endpoint, and writes a `settings.xml` with the token bound to the
+endpoint's origin; the account and the endpoint are masked in the log.
 
-All modules share one version, and a release publishes seven artifacts: the parent `secrets-client-project`, the BOM
-`secrets-client-bom`, `secrets-client-api`, and the providers `secrets-provider-safe-configuration`,
-`secrets-provider-google-secret-manager`, `secrets-provider-mounted` and `secrets-provider-aws-secrets-manager`.
-`secrets-test-support` and `secrets-coverage` are never published. The tag is the version with a `v`: `v4.0.0`.
-Releases up to 3.0.0 were tagged without the `v` (`3.0.0`), and the modules' older tags carry their module's name
-(`secrets-client-api/2.0.3`); those tags stay.
+A release is these things, in this order:
+
+1. **Maven Central**: seven artifacts, with sources, Javadoc and GPG signatures: the parent `secrets-client-project`,
+   the BOM `secrets-client-bom`, `secrets-client-api`, and the providers `secrets-provider-safe-configuration`,
+   `secrets-provider-google-secret-manager`, `secrets-provider-mounted` and `secrets-provider-aws-secrets-manager`.
+   `secrets-test-support` and `secrets-coverage` are never published (`skipPublishing`). All modules share one
+   version. Signed and uploaded from the owner's machine; CI never publishes to Central.
+2. **The GitHub release** for the tag `v<version>`, for example `v4.0.0`, with the version's section of
+   `CHANGELOG.md` as its notes. The `Release` workflow publishes it once the version is on Central.
+
+The tag is the version with a `v`. Releases up to 3.0.0 were tagged without the `v` (`3.0.0`), and the modules'
+older tags carry their module's name (`secrets-client-api/2.0.3`); those tags stay.
 
 ## Before a release
 
@@ -30,66 +38,91 @@ Releases up to 3.0.0 were tagged without the `v` (`3.0.0`), and the modules' old
 - `just linux` passes: the tests on Linux, where `memfd_secret` is in use.
 - The live tests passed on the code being released, or on code whose network and credential paths are the same:
   Google Secret Manager (`just live-google`, and on Cloud Run with the metadata server) and AWS Secrets Manager
-  (`just live-aws`, and on ECS and EC2 with role credentials). CI cannot make these.
-- `CHANGELOG.md` has a section `## [<version>] - <date>`, with the compare link at the bottom, merged in a pull
-  request. The GitHub release takes its notes from it. The links use the tags as they are: 4.0.0's is
-  `compare/3.0.0...v4.0.0` (3.0.0 has no `v`), and from then on `compare/v4.0.0...v4.0.1` and so on.
+  (`just live-aws`, and on ECS and EC2 with role credentials). CI cannot run these.
+- `CHANGELOG.md` has a section `## <version>` with what changed for users, merged in a pull request.
 - `~/.m2/settings.xml` has the server `central` with the Central Portal token and
-  `<repositoryOrigins>https://central.sonatype.com</repositoryOrigins>`. Maven 3.10 only sends a server's credentials
-  to the hosts it knows for that id.
+  `<repositoryOrigins><repositoryOrigin>https://central.sonatype.com</repositoryOrigin></repositoryOrigins>`. Maven
+  3.10 only sends a server's credentials to the hosts it knows for that id. The owner's `secrets` profile
+  (`-P secrets`) loads the token.
+- The Portal's Usage Center (Publishing Settings) has room this month: a release costs 7 of the namespace's
+  releases and 88 of its files (each jar module: the jar, sources, Javadoc and POM, each with a signature, an MD5 and
+  a SHA-1, 16 files; each `pom` module 4). Read the namespace's row under "Usage by Namespace": it has the
+  namespace's raised limits, while the overview cards above it show the organisation's standard ones.
 - GPG signs with its default key, and the key's public part is on a key server Central checks
   (`keys.openpgp.org` or `keyserver.ubuntu.com`).
 
 ## The steps
 
-### 1. Prepare and perform
+### 1. Prepare: version, tag
 
 ```sh
-java -version                     # 25, the JDK of .java-version, as CI builds
-./mvnw release:prepare release:perform -P secrets
+./mvnw release:prepare
 ```
 
-Run it on JDK 25: the build is reproducible (`project.build.outputTimestamp`), and another JDK writes another
-`Build-Jdk-Spec` into the jars, so they would no longer be the bytes a rebuild of the tag gives.
+It asks for the release version (`4.0.0`), the tag (`v4.0.0`) and the next development version (`4.0.1-SNAPSHOT`).
+It builds and tests, commits the release version, tags it, commits the next SNAPSHOT and pushes both commits and the
+tag to master. The tag push runs CI on the tag. Then `./mvnw release:clean` removes the files it leaves
+(`release.properties`, `pom.xml.releaseBackup`).
 
-`release:prepare` asks for the release version (`4.0.0`), the tag (`v4.0.0`) and the next development version
-(`4.0.1-SNAPSHOT`). It builds and tests, commits the release version, tags it, commits the next SNAPSHOT and pushes
-both commits and the tag. The tag push runs CI on the tag.
+Without prompts (from a Claude Code session, which cannot answer them):
+`./mvnw -B release:prepare -DreleaseVersion=4.0.0 -DdevelopmentVersion=4.0.1-SNAPSHOT`.
 
-`release:perform` checks out the tag into `target/checkout` and runs `deploy -P central,sign`: every artifact is
-signed with the GPG key (gpg-agent asks for the passphrase) and the bundle is uploaded to the Central Portal. It is
-not published: `autoPublish=false`, and the upload waits until the Portal has validated it. The log ends with the
-deployment id and `has been validated`. `-P secrets` is not a profile of this POM: it makes the owner's Maven setup
-load the Portal token for this one run, so Maven's warning that the profile `secrets` could not be activated is
-expected.
-
-### 2. Publish on Central
-
-In the Central Portal, under Deployments, check the deployment (the seven artifacts, their signatures, the POMs) and
-press Publish. Publishing is final: a version on Central can never be changed or removed. It is on
-`repo1.maven.org` after it is synced, usually within half an hour.
-
-### 3. Publish the GitHub release
-
-Once the version is on `repo1.maven.org`:
+### 2. Sign and upload to Central
 
 ```sh
-gh release create v4.0.0 --verify-tag --title 4.0.0 --notes-file <the CHANGELOG section for 4.0.0>
+java -version
+git clone --quiet --branch v4.0.0 . "$TMPDIR/secrets-client-project-v4.0.0"
+cd "$TMPDIR/secrets-client-project-v4.0.0"
+./mvnw -P central,sign,secrets deploy
+cd - && rm -rf "$TMPDIR/secrets-client-project-v4.0.0"
 ```
 
-The links in the notes must be absolute (`https://github.com/descoped/secrets-client-project/blob/v4.0.0/docs/...`),
-since relative links do not resolve on the release page. Then, in a pull request, set the version in
-[getting started](docs/getting-started.md) to the new release.
+A clone in `$TMPDIR`, never a git worktree: a worktree is registered in this repository and shows up in IntelliJ.
+
+Never `release:perform`: for its forked build it writes the settings, with the Portal token in plain text, to a
+temporary `release-settings*.xml`. A deploy from a clone of the tag does the same work and writes no settings file.
+`release:prepare` writes such a file too, but it runs without `-P secrets`, so `~/.mavenrc` decrypts no token and the
+file holds only the unresolved `${env.…}` references.
+
+Run it on JDK 25, the JDK of `.java-version`: the build is reproducible (`project.build.outputTimestamp`), and another
+JDK writes another `Build-Jdk-Spec` into the jars, so they would no longer be the bytes a rebuild of the tag gives.
+
+It builds the tag with the profiles `central` and `sign`: every artifact is signed with the GPG key (gpg-agent asks
+for the passphrase), and the bundle is uploaded to the Central Portal. It is not published: the upload waits until the
+Portal has validated it. The log ends with the deployment id and `has been validated`. `-P secrets` is not a profile
+of this POM, so Maven's warning that the profile `secrets` could not be activated is expected.
+
+### 3. Publish on Central
+
+In the Central Portal, under Deployments, check the deployment (88 files: for each jar module the jar, sources,
+Javadoc and POM with their signatures and their MD5 and SHA-1 checksums, and for the parent and the BOM the POM;
+nothing else) and press Publish. Publishing is final: a version on Central can never be changed or removed. It is on
+`repo1.maven.org` once it is synced, usually within a minute, at most about half an hour.
+
+### 4. Publish the GitHub release
+
+```sh
+gh workflow run release.yml -f version=4.0.0
+gh run watch
+```
+
+It checks that the version is on Maven Central (and stops if it is not yet: run it again later), takes the section
+`## 4.0.0` of `CHANGELOG.md` at the tag as the notes, and publishes the release `v4.0.0`.
+
+Then, in a pull request, set the version in the README and in [Getting started](docs/getting-started.md) to the new
+release.
 
 ## If something goes wrong
 
-- **`release:prepare` fails before it pushes**: `./mvnw release:rollback`, then `./mvnw release:clean`, fix, and
-  prepare again.
-- **`release:perform` fails, or the Portal rejects the deployment**: drop the deployment in the Portal, if there is
-  one, fix, and run `./mvnw release:perform -P secrets` again. `release.properties` still points at the tag, so it
-  builds the same tag; without it, name the tag: `-Dtag=v<version>`. The tag was tested by `release:prepare`, so a
-  rerun can skip the tests: `-Darguments=-DskipTests`. Nothing is public until Publish is pressed.
+- **`release:prepare` fails before it pushes**: `./mvnw release:rollback`, fix, and prepare again.
+- **The deploy fails, or the Portal rejects the deployment**: never just run it again; every upload may count
+  against the monthly file count. First look in the Portal under Deployments: is there a deployment for the version,
+  and in what state? Find the cause and fix it. Drop a failed deployment, then run step 2 once more; the tag was
+  tested by `release:prepare`, so it can skip the tests (`-DskipTests`). A deployment that is only validated is
+  published or dropped, never uploaded again.
 - **The upload fails with `401`**: the token was not sent. Check the `central` server and its `repositoryOrigins` in
-  `settings.xml`, `-P secrets`, and that the token is still valid.
+  `settings.xml`, that the run had `-P secrets`, and that the token is still valid.
 - **A tag was pushed but nothing is published**: fix forward, or delete the tag and revert the release commits, only
   while nothing for the version is on Central.
+- **The `Release` workflow fails**: fix the cause and run it again; a rerun updates the release it created. If the tag
+  has no section for the version, make the release by hand: `gh release create v<version> --verify-tag` with the notes.

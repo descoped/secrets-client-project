@@ -39,21 +39,23 @@ Add the API, and the provider you use at runtime:
 </dependency>
 ```
 
-Releases are on Maven Central; 3.0.0 there has the earlier API. 4.0 is published as `4.0.0-SNAPSHOT`.
-SNAPSHOTs are never on Maven Central. CI publishes them to `https://maven.descoped.io/`: `X.Y.Z-SNAPSHOT` from
-`master`, and `X.Y.Z-<branch>-SNAPSHOT` from a branch when run by hand. To use one, add the repository:
+Releases are on Maven Central and need nothing but the dependency; 3.0.0 there has the earlier API. 4.0 is published
+as `4.0.0-SNAPSHOT`. SNAPSHOTs are never on Maven Central: CI publishes them to `https://maven.descoped.io/`,
+`X.Y.Z-SNAPSHOT` from `master` and `X.Y.Z-<branch>-SNAPSHOT` from a branch. Builds older than the newest are deleted
+after 14 days, and a branch SNAPSHOT 30 days after its last build, so depend on `X.Y.Z-SNAPSHOT`, never on a
+timestamped build. To use one, add the repository to your POM's `<repositories>`:
 
 ```xml
 <repository>
     <id>descoped-snapshots-public</id>
     <url>https://maven.descoped.io/</url>
     <releases><enabled>false</enabled></releases>
-    <snapshots><enabled>true</enabled></snapshots>
 </repository>
 ```
 
-Keep the id `descoped-snapshots-public`, and depend on `X.Y.Z-SNAPSHOT`, never on a timestamped build;
-[Getting started](docs/getting-started.md) says why, and has the BOM, which aligns the versions of every module.
+Never give it the id `descoped-snapshots`: in CI that server holds the publishing token.
+[Getting started](docs/getting-started.md) has the BOM, which aligns the versions of every module, and the same
+repository as a profile for `~/.m2/settings.xml`.
 
 Read a secret:
 
