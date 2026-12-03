@@ -14,6 +14,13 @@
       "automerge": true
     },
     {
+      "description": "The site's pnpm installs nothing published less than a day ago (minimumReleaseAge), so a PR opened sooner fails the Pages build",
+      "matchManagers": [
+        "npm"
+      ],
+      "minimumReleaseAge": "1 day"
+    },
+    {
       "description": "The baseline JDK (.java-version, and java.version in the root POM) is chosen by hand, never bumped. The workflows read it from .java-version.",
       "matchDepNames": [
         "java-jdk"
