@@ -369,7 +369,7 @@ class SafeConfigurationClientTest {
         Path link;
         try {
             link = Files.createSymbolicLink(dir.resolve("link.properties"), target);
-        } catch (UnsupportedOperationException | IOException e) {
+        } catch (UnsupportedOperationException | IOException _) {
             assumeTrue(false, "symbolic links are not supported here");
             return;
         }
