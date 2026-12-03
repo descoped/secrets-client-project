@@ -1,5 +1,8 @@
 packages:
   - .
-# krantho is Descoped's own; its releases are used the day they come out
+# Nothing published less than a day ago is installed (minutes; pnpm's default, written so it cannot change unseen).
+# Renovate waits the same day before it proposes an update (.github/renovate.json): change both together.
+minimumReleaseAge: 1440
+# krantho is Descoped's own; its releases are used the day they come out (excluded in renovate.json too)
 minimumReleaseAgeExclude:
   - '@krantho/*'
