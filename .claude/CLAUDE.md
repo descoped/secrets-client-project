@@ -52,7 +52,8 @@ change to the API or to a provider's documented behaviour needs a new major vers
 - **Always the latest stable version** of every library, plugin and action. Pre-releases only on request. Old and
   outdated code and configuration is removed, not carried along.
 - **Publishing.** Releases only by the owner, or on his explicit word, to Maven Central, with `CHANGELOG.md`'s
-  section for the version merged first; SNAPSHOTs only from CI to maven.descoped.io. Never add
+  section for the version merged first; CI never publishes to Central, and the `central` profile refuses a SNAPSHOT
+  version or dependency. SNAPSHOTs only from CI to maven.descoped.io. Never add
   `<distributionManagement>`, and no AWS account ID or CodeArtifact endpoint in any public file (POM, workflow,
   deployed POM, CI log). Tags are `v<version>` from `v4.0.0` on; 3.0.0 and the modules' older tags
   (`secrets-client-api/2.0.3`) stay. How: [RELEASING.md](../RELEASING.md).

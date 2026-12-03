@@ -71,13 +71,15 @@ Without prompts (from a Claude Code session, which cannot answer them):
 
 ```sh
 java -version
-git clone --quiet --branch v4.0.0 . "$TMPDIR/secrets-client-project-v4.0.0"
-cd "$TMPDIR/secrets-client-project-v4.0.0"
+clone=$(mktemp -d)/secrets-client-project-v4.0.0
+git clone --quiet --branch v4.0.0 . "$clone"
+cd "$clone"
 ./mvnw -P central,sign,secrets deploy
-cd - && rm -rf "$TMPDIR/secrets-client-project-v4.0.0"
+cd - && rm -rf "$(dirname "$clone")"
 ```
 
-A clone in `$TMPDIR`, never a git worktree: a worktree is registered in this repository and shows up in IntelliJ.
+A clone in a temporary directory, never a git worktree: a worktree is registered in this repository and shows up in
+IntelliJ.
 
 Never `release:perform`: for its forked build it writes the settings, with the Portal token in plain text, to a
 temporary `release-settings*.xml`. A deploy from a clone of the tag does the same work and writes no settings file.
