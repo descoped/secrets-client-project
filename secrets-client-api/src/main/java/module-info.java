@@ -9,6 +9,8 @@
 @SuppressWarnings("module")
 module io.descoped.secrets.api {
     requires transitive io.descoped.service.provider.api;
+    // @NullMarked and @Nullable, for Kotlin: compile time only, and never transitive, so no user needs JSpecify.
+    requires static org.jspecify;
 
     exports io.descoped.secrets.api;
     // TLS through OpenSSL, for the providers that talk to a server; not part of the API.

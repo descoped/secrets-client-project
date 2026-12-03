@@ -28,6 +28,10 @@ modules="secrets-client-api secrets-provider-safe-configuration secrets-provider
 for module in $modules; do
     cp "$module/target/$module-$version.jar" "$out/lib/"
 done
+# JSpecify is the API module's optional, compile-only dependency: no user has it, so neither do the consumers. Only
+# jdeps, which checks the API module itself, gets it.
+mkdir -p "$out/compile-only"
+mv "$out"/lib/jspecify-*.jar "$out/compile-only/"
 
 javac --release "$release" -Xlint:all -Werror --module-path "$out/lib" --module-source-path "$it/src" \
     -d "$out/classes" $(find "$it/src" -name '*.java')
@@ -38,7 +42,7 @@ for module in $modules; do
 done
 
 echo "== jdeps: requires that are missing or unused"
-jdeps --multi-release "$release" --module-path "$out/lib" --check \
+jdeps --multi-release "$release" --module-path "$out/lib:$out/compile-only" --check \
     io.descoped.secrets.api,io.descoped.secrets.provider.safe,io.descoped.secrets.provider.google,io.descoped.secrets.provider.mounted,io.descoped.secrets.provider.aws
 
 # Guarded memory (safe-configuration, and every provider's read) needs native access for the API module.

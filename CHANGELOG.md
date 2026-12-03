@@ -53,6 +53,9 @@ over TLS too, proven by heap-dump tests for every path. A breaking release: see
   locked anonymous pages.
 - [The security model](docs/security.md): what is protected and where protection ends, the credentials each provider
   accepts and refuses, what the platform must provide, the platforms verified, and what the canary tests prove.
+- Nullness for Kotlin: the API is `@NullMarked` ([JSpecify](https://jspecify.dev)), with `@Nullable` only where
+  `null` is allowed (the version to read, `SecretNotFoundException.secretVersion()`, a cause), so Kotlin sees
+  non-null types. JSpecify is optional and `requires static`: users get no extra jar.
 
 ### Changed
 
@@ -73,6 +76,9 @@ over TLS too, proven by heap-dump tests for every path. A breaking release: see
 - Linux or macOS only, on x86_64 or aarch64: elsewhere, including Windows, a client refuses to start unless
   `secrets.memory.guard=off`.
 - A token with a control character (such as a line break) is refused before it is sent, so it cannot inject a header.
+- `SecretManagerException` and `SecretNotFoundException` throw `NullPointerException` for a `null` message or
+  secret name.
+- service-provider-api 3.1.1.
 
 ### Removed
 

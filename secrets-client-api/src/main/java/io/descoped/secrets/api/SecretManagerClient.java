@@ -1,6 +1,7 @@
 package io.descoped.secrets.api;
 
 import io.descoped.service.provider.api.ProviderConfigurator;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Objects;
@@ -40,6 +41,8 @@ import java.util.Objects;
  * value with {@link Secret#withSegment}, or with {@link Secret#withBytes} or {@link Secret#withChars}, whose heap copies
  * are wiped when the call returns.
  */
+// "exports": @Nullable in a signature, and JSpecify is not transitive on purpose; users never need it.
+@SuppressWarnings("exports")
 public interface SecretManagerClient extends AutoCloseable {
 
     /**
@@ -60,7 +63,7 @@ public interface SecretManagerClient extends AutoCloseable {
      * @throws IllegalStateException   if the client is closed
      * @throws NullPointerException    if {@code secretName} is {@code null}
      */
-    Secret read(String secretName, String secretVersion);
+    Secret read(String secretName, @Nullable String secretVersion);
 
     /**
      * Reads the latest version of a secret into guarded memory; see {@link #read(String, String)}.

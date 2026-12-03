@@ -2,6 +2,7 @@ package io.descoped.secrets.api.tls;
 
 import io.descoped.secrets.api.SecretManagerException;
 import io.descoped.secrets.api.internal.OpenSsl;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
@@ -26,6 +27,8 @@ import static io.descoped.secrets.api.internal.OpenSsl.call;
  *
  * <p>Thread-safe. Sessions opened from a context stay usable after it is closed.
  */
+// "exports": @Nullable in a signature, and JSpecify is not transitive on purpose; users never need it.
+@SuppressWarnings("exports")
 public final class TlsContext implements AutoCloseable {
 
     private static final String TLS13_SUITES = "TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384"
@@ -49,7 +52,7 @@ public final class TlsContext implements AutoCloseable {
      * @return the context, to close when the client closes
      * @throws SecretManagerException if OpenSSL 3 is not found, or the settings or the CA file cannot be applied
      */
-    public static TlsContext create(Path caFile) {
+    public static TlsContext create(@Nullable Path caFile) {
         OpenSsl ssl = OpenSsl.get();
         ssl.clearErrors();
         MemorySegment method = call(() -> (MemorySegment) ssl.tlsClientMethod.invokeExact());
