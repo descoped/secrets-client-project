@@ -64,8 +64,8 @@ jobs:
             exit 1
           fi
 
-      # Only this step uses the token to write: it creates or edits the release. A rerun after a partial failure updates the release
-      # that exists: the notes are replaced.
+      # Only this step uses the token to write: it creates or edits the release. A rerun after a partial failure
+      # updates the release that exists: the notes are replaced.
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

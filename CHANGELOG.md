@@ -56,8 +56,9 @@ and [the security model](https://github.com/descoped/secrets-client-project/blob
   against a fake that checks every signature. Verified against real AWS: on ECS Fargate with the task role, and on
   EC2 with the instance profile (IMDSv2), both arm64. Fargate blocks `memfd_secret`, so there guarded memory uses
   locked anonymous pages.
-- [The security model](https://github.com/descoped/secrets-client-project/blob/master/docs/security.md): what is protected and where protection ends, the credentials each provider
-  accepts and refuses, what the platform must provide, the platforms verified, and what the canary tests prove.
+- [The security model](https://github.com/descoped/secrets-client-project/blob/master/docs/security.md): what is
+  protected and where protection ends, the credentials each provider accepts and refuses, what the platform must
+  provide, the platforms verified, and what the canary tests prove.
 - Nullness for Kotlin: the API is `@NullMarked` ([JSpecify](https://jspecify.dev)), with `@Nullable` only where
   `null` is allowed (the version to read, `SecretNotFoundException.secretVersion()`, a cause), so Kotlin sees
   non-null types. JSpecify is optional and `requires static`: users get no extra jar.
