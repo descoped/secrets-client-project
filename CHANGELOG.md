@@ -5,13 +5,14 @@
      and whether they need to do anything. Links are absolute, so they work on the release page too. Merge the section
      in a pull request before release:prepare, so the tag holds it. -->
 
-All notable changes. Versions follow [Semantic Versioning](https://semver.org/). All modules share one version.
+All notable changes. All modules share one version. Versions do not follow semantic versioning: a release that
+breaks anything says so here, and the migration guide has a section for it.
 
-## 4.0.0
+## 3.1.0
 
-4.0 keeps secrets, and the tokens and keys that grant access to them, off the Java heap: in guarded native memory,
+3.1 keeps secrets, and the tokens and keys that grant access to them, off the Java heap: in guarded native memory,
 over TLS too, proven by heap-dump tests for every path. A breaking release: see
-[Migrating from 3.x](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-3x-to-40)
+[Migrating from 3.0](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-30-to-31)
 and [the security model](https://github.com/descoped/secrets-client-project/blob/master/docs/security.md).
 
 ### Added
@@ -70,7 +71,7 @@ and [the security model](https://github.com/descoped/secrets-client-project/blob
 - `SecretManagerClient` reads and writes only `Secret`s: `read(name)`, `read(name, version)` and
   `addVersion(name, Secret)` are what is left besides `close()` and `create`. A provider implements `read(String,
   String)` and `addVersion(String, Secret)`. See
-  [Migrating from 3.x](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-3x-to-40).
+  [Migrating from 3.0](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-30-to-31).
 - safe-configuration needs native access: `SecretManagerClient.create` fails without
   `--enable-native-access=io.descoped.secrets.api` (`ALL-UNNAMED` on the class path) unless
   `secrets.memory.guard=off`. Every provider needs it.

@@ -1,20 +1,20 @@
 ---
 title: Migrating
-description: Move to 4.0 from 3.x, from 2.x, or from the 0.x versions of the secrets client.
+description: Move to 3.1 from 3.0, from 2.x, or from the 0.x versions of the secrets client.
 order: 11
 ---
 
 # Migrating
 
-## Migrating from 3.x to 4.0
+## Migrating from 3.0 to 3.1
 
-4.0 keeps values, and the credentials that grant access to them, off the Java heap, so the client hands values over
+3.1 breaks the 3.0 API and needs Java 25, although its version number is a minor one. It keeps values, and the credentials that grant access to them, off the Java heap, so the client hands values over
 only as a `Secret`, in guarded memory. [The security model](security.md) says what that protects and where it ends.
 The Maven coordinates are unchanged.
 
 ### The platform
 
-3.x | 4.0
+3.0 | 3.1
 ---|---
 Java 17 | Java 25 or later
 No JVM flags | `--enable-native-access=io.descoped.secrets.api` (`ALL-UNNAMED` on the class path); without it a client refuses to start
@@ -25,7 +25,7 @@ A seccomp profile that allows the JDK | it must also allow the calls guarded mem
 
 ### The API and the providers
 
-3.x | 4.0
+3.0 | 3.1
 ---|---
 `char[] password = client.readChars(name)`, then `Arrays.fill` | `try (Secret password = client.read(name)) { password.withChars(chars -> ...); }`, the copy wiped when the callback returns
 `client.readBytes(name)` | `password.withBytes(bytes -> ...)`, or `withSegment` to stay off the heap

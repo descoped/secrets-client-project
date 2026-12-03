@@ -6,7 +6,7 @@
     <!-- Parent and aggregator of every module. All modules share this version and are released together. -->
     <groupId>io.descoped.secrets</groupId>
     <artifactId>secrets-client-project</artifactId>
-    <version>4.0.0-SNAPSHOT</version>
+    <version>3.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>Secrets Client Project</name>
@@ -44,7 +44,7 @@
         <argLine></argLine>
         <!-- Reproducible builds: every jar entry gets this time, so the same tag builds the same bytes.
              release:prepare sets it to the release time. -->
-        <project.build.outputTimestamp>2026-11-26T16:43:00Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-12-03T11:44:39Z</project.build.outputTimestamp>
 
         <!-- Dependency versions. Kept as properties, not in dependencyManagement, so that importing
              secrets-client-bom (which inherits this POM) manages the secrets modules only. -->
@@ -338,7 +338,7 @@
                     <artifactId>maven-release-plugin</artifactId>
                     <version>3.3.1</version>
                     <configuration>
-                        <!-- v4.0.0 is the first v tag; 3.0.0 and the modules' older tags stay. -->
+                        <!-- v3.1.0 is the first v tag; 3.0.0 and the modules' older tags stay. -->
                         <tagNameFormat>v@{project.version}</tagNameFormat>
                         <autoVersionSubmodules>true</autoVersionSubmodules>
                     </configuration>
