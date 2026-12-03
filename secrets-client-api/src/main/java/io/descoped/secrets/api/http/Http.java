@@ -3,7 +3,6 @@ package io.descoped.secrets.api.http;
 import io.descoped.secrets.api.Secret;
 import io.descoped.secrets.api.SecretMemory;
 import io.descoped.secrets.api.tls.TlsContext;
-import org.jspecify.annotations.Nullable;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -29,8 +28,6 @@ import java.util.regex.Pattern;
  * <p>Guarded memory is open for writing only to move bytes that have already arrived: the wait for the server
  * happens with none open ({@link Connection#awaitData(long)}).
  */
-// "exports": @Nullable in a signature, and JSpecify is not transitive on purpose; users never need it.
-@SuppressWarnings("exports")
 public final class Http {
 
     /** The largest response read: provider values are at most 64 KiB, about 88 KiB as Base64 in JSON. */
@@ -53,7 +50,7 @@ public final class Http {
      * @param port the port
      * @param path the base path, without a trailing {@code /}
      */
-    public record Target(@Nullable TlsContext tls, String host, int port, String path) {
+    public record Target(TlsContext tls, String host, int port, String path) {
 
         /**
          * The target of an http or https URI.
@@ -62,7 +59,7 @@ public final class Http {
          * @param tls the TLS context, used for https only
          * @return the target
          */
-        public static Target of(URI uri, @Nullable TlsContext tls) {
+        public static Target of(URI uri, TlsContext tls) {
             boolean secure = "https".equalsIgnoreCase(uri.getScheme());
             String host = uri.getHost();
             if (host.startsWith("[") && host.endsWith("]")) {
@@ -126,7 +123,7 @@ public final class Http {
      * @return the request, for {@link #exchange}; the caller closes it
      */
     public static Secret request(SecretMemory memory, Target target, String method, String path, List<String> headers,
-                          @Nullable MemorySegment bearer, @Nullable MemorySegment body) {
+                          MemorySegment bearer, MemorySegment body) {
         List<SecretHeader> secret = bearer == null ? List.of() : List.of(new SecretHeader("Authorization", BEARER,
                 bearer));
         return request(memory, target, method, path, headers, secret, body);
@@ -157,7 +154,7 @@ public final class Http {
      *                                  would end the header and start another
      */
     public static Secret request(SecretMemory memory, Target target, String method, String path, List<String> headers,
-                                 List<SecretHeader> secretHeaders, @Nullable MemorySegment body) {
+                                 List<SecretHeader> secretHeaders, MemorySegment body) {
         for (SecretHeader header : secretHeaders) {
             if (hasControl(header.value())) {
                 // The name only: the value is secret.
@@ -327,7 +324,7 @@ public final class Http {
         private enum State { HEAD, BODY, SIZE, SIZE_END, DATA, DATA_CR, DATA_LF, TRAILER, TRAILER_LINE, DONE }
 
         private final ByteArrayOutputStream head = new ByteArrayOutputStream();
-        private @Nullable MemorySegment out;
+        private MemorySegment out;
         private int tail;
         private State state = State.HEAD;
         private int status;

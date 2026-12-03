@@ -112,14 +112,11 @@ class SecretManagerClientTest {
     }
 
     @Test
-    void theExceptionsRefuseANullMessageOrNameAndAcceptANullVersionOrCause() {
-        assertThrows(NullPointerException.class, () -> new SecretManagerException(null));
-        RuntimeException cause = new RuntimeException();
-        assertThrows(NullPointerException.class, () -> new SecretManagerException(null, cause));
-        assertThrows(NullPointerException.class, () -> new SecretNotFoundException(null, "1"));
-        assertThrows(NullPointerException.class, () -> new SecretNotFoundException(null, null));
-
+    void theExceptionsAcceptNullAsBeforeTheNullnessAnnotations() {
+        // The annotations are for Kotlin's compiler; Java callers see no change.
+        assertNull(new SecretManagerException(null).getMessage());
         assertNull(new SecretManagerException("failed", null).getCause());
+        assertEquals("Secret 'null' not found", new SecretNotFoundException(null, null).getMessage());
         SecretNotFoundException latest = new SecretNotFoundException("db-password", null, null);
         assertNull(latest.secretVersion());
         assertEquals("Secret 'db-password' not found", latest.getMessage());

@@ -3,7 +3,6 @@ package io.descoped.secrets.api;
 import org.jspecify.annotations.Nullable;
 
 import java.io.Serial;
-import java.util.Objects;
 
 /**
  * A secret could not be read or written. The message names the secret, never its value.
@@ -19,10 +18,9 @@ public class SecretManagerException extends RuntimeException {
      * Creates the exception.
      *
      * @param message what failed; must not contain a secret value
-     * @throws NullPointerException if {@code message} is {@code null}
      */
     public SecretManagerException(String message) {
-        super(Objects.requireNonNull(message, "message"));
+        super(message);
     }
 
     /**
@@ -30,9 +28,8 @@ public class SecretManagerException extends RuntimeException {
      *
      * @param message what failed; must not contain a secret value
      * @param cause   the cause, or {@code null}
-     * @throws NullPointerException if {@code message} is {@code null}
      */
     public SecretManagerException(String message, @Nullable Throwable cause) {
-        super(Objects.requireNonNull(message, "message"), cause);
+        super(message, cause);
     }
 }

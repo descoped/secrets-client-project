@@ -2,7 +2,6 @@ package io.descoped.secrets.api.http;
 
 import io.descoped.secrets.api.tls.TlsContext;
 import io.descoped.secrets.api.tls.TlsSession;
-import org.jspecify.annotations.Nullable;
 
 import javax.net.ssl.SSLException;
 import java.io.IOException;
@@ -50,7 +49,7 @@ abstract sealed class Connection implements AutoCloseable {
      * Connects to {@code host:port} (the name looked up, and the connection made, within {@code connectTimeout} and
      * before {@code deadline}, both {@link System#nanoTime()}), and for TLS completes the handshake.
      */
-    static Connection open(String host, int port, @Nullable TlsContext tls, long connectTimeoutNanos, long deadline)
+    static Connection open(String host, int port, TlsContext tls, long connectTimeoutNanos, long deadline)
             throws IOException {
         long connectDeadline = Math.min(deadline, System.nanoTime() + connectTimeoutNanos);
         InetSocketAddress address = new InetSocketAddress(resolve(host, connectDeadline), port);
@@ -89,7 +88,7 @@ abstract sealed class Connection implements AutoCloseable {
         throw (UnknownHostException) result.get();
     }
 
-    static void closeQuietly(SocketChannel channel, @Nullable Selector selector) {
+    static void closeQuietly(SocketChannel channel, Selector selector) {
         try {
             channel.close();
         } catch (IOException _) {

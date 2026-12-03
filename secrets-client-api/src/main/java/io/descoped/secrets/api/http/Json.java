@@ -1,7 +1,5 @@
 package io.descoped.secrets.api.http;
 
-import org.jspecify.annotations.Nullable;
-
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.nio.charset.StandardCharsets;
@@ -17,8 +15,6 @@ import java.util.Map;
  * segment into guarded memory ({@link Codec#unescape}). Only object keys, which are never secret, are put on the heap.
  * Errors never quote the input.
  */
-// "exports": @Nullable in a signature, and JSpecify is not transitive on purpose; users never need it.
-@SuppressWarnings("exports")
 public final class Json {
 
     /** Nesting deeper than this is refused. */
@@ -41,7 +37,7 @@ public final class Json {
          * @param name the field's name
          * @return the string, or {@code null} if it is absent or not a string
          */
-        public @Nullable Str string(String name) {
+        public Str string(String name) {
             return fields.get(name) instanceof Str s ? s : null;
         }
 
@@ -51,7 +47,7 @@ public final class Json {
          * @param name the field's name
          * @return the object, or {@code null} if it is absent or not an object
          */
-        public @Nullable Obj object(String name) {
+        public Obj object(String name) {
             return fields.get(name) instanceof Obj o ? o : null;
         }
     }

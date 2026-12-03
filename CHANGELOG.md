@@ -61,7 +61,8 @@ and [the security model](https://github.com/descoped/secrets-client-project/blob
   provide, the platforms verified, and what the canary tests prove.
 - Nullness for Kotlin: the API is `@NullMarked` ([JSpecify](https://jspecify.dev)), with `@Nullable` only where
   `null` is allowed (the version to read, `SecretNotFoundException.secretVersion()`, a cause), so Kotlin sees
-  non-null types. JSpecify is optional and `requires static`: users get no extra jar.
+  non-null types. Annotations only: nothing changes for Java callers. JSpecify is optional and `requires static`:
+  users get no extra jar.
 
 ### Changed
 
@@ -83,8 +84,6 @@ and [the security model](https://github.com/descoped/secrets-client-project/blob
 - Linux or macOS only, on x86_64 or aarch64: elsewhere, including Windows, a client refuses to start unless
   `secrets.memory.guard=off`.
 - A token with a control character (such as a line break) is refused before it is sent, so it cannot inject a header.
-- `SecretManagerException` and `SecretNotFoundException` throw `NullPointerException` for a `null` message or
-  secret name.
 - service-provider-api 3.1.1.
 
 ### Removed
