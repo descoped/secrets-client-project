@@ -25,7 +25,7 @@ A release is these things, in this order:
    `secrets-provider-google-secret-manager`, `secrets-provider-mounted` and `secrets-provider-aws-secrets-manager`.
    `secrets-test-support` and `secrets-coverage` are never published (`skipPublishing`). All modules share one
    version. Signed and uploaded from the owner's machine; CI never publishes to Central.
-2. **The GitHub release** for the tag `v<version>`, for example `v4.0.0`, with the version's section of
+2. **The GitHub release** for the tag `v<version>`, for example `v3.1.0`, with the version's section of
    `CHANGELOG.md` as its notes. The `Release` workflow publishes it once the version is on Central.
 
 The tag is the version with a `v`. Releases up to 3.0.0 were tagged without the `v` (`3.0.0`), and the modules'
@@ -59,20 +59,20 @@ older tags carry their module's name (`secrets-client-api/2.0.3`); those tags st
 ./mvnw release:prepare
 ```
 
-It asks for the release version (`4.0.0`), the tag (`v4.0.0`) and the next development version (`4.0.1-SNAPSHOT`).
+It asks for the release version (`3.1.0`), the tag (`v3.1.0`) and the next development version (`3.1.1-SNAPSHOT`).
 It builds and tests, commits the release version, tags it, commits the next SNAPSHOT and pushes both commits and the
 tag to master. The tag push runs CI on the tag. Then `./mvnw release:clean` removes the files it leaves
 (`release.properties`, `pom.xml.releaseBackup`).
 
 Without prompts (from a Claude Code session, which cannot answer them):
-`./mvnw -B release:prepare -DreleaseVersion=4.0.0 -DdevelopmentVersion=4.0.1-SNAPSHOT`.
+`./mvnw -B release:prepare -DreleaseVersion=3.1.0 -DdevelopmentVersion=3.1.1-SNAPSHOT`.
 
 ### 2. Sign and upload to Central
 
 ```sh
 java -version
-clone=$(mktemp -d)/secrets-client-project-v4.0.0
-git clone --quiet --branch v4.0.0 . "$clone"
+clone=$(mktemp -d)/secrets-client-project-v3.1.0
+git clone --quiet --branch v3.1.0 . "$clone"
 cd "$clone"
 ./mvnw -P central,sign,secrets deploy
 cd - && rm -rf "$(dirname "$clone")"
@@ -104,12 +104,12 @@ nothing else) and press Publish. Publishing is final: a version on Central can n
 ### 4. Publish the GitHub release
 
 ```sh
-gh workflow run release.yml -f version=4.0.0
+gh workflow run release.yml -f version=3.1.0
 gh run watch
 ```
 
 It checks that the version is on Maven Central (and stops if it is not yet: run it again later), takes the section
-`## 4.0.0` of `CHANGELOG.md` at the tag as the notes, and publishes the release `v4.0.0`.
+`## 3.1.0` of `CHANGELOG.md` at the tag as the notes, and publishes the release `v3.1.0`.
 
 Then, in a pull request, set the version in the README and in [Getting started](docs/getting-started.md) to the new
 release.

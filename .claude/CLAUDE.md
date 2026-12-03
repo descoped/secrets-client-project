@@ -23,8 +23,10 @@ Maintainer documents (`RELEASING.md`, `SECURITY.md`) stay at the root, out of th
 Until 2026-11 every module was a repository of its own; their histories were imported here with `git filter-repo`
 (old tags prefixed with the module name, e.g. `secrets-client-api/2.0.3`). 3.0.0 (2026-11-17) is the first release
 from this repository, with new module and package names, a revised API and revised providers; `CHANGELOG.md` and
-`docs/migrating.md` describe the changes. From 3.0.0 on, versions follow semantic versioning: a breaking
-change to the API or to a provider's documented behaviour needs a new major version.
+`docs/migrating.md` describe the changes. The owner chooses each version number; it does not follow semantic
+versioning. 3.1.0 follows 3.0.0 although it breaks the API and the providers' documented behaviour (the owner's
+decision, 2026-12-03). So a release that breaks anything says so in its `CHANGELOG.md` section, and
+`docs/migrating.md` has a section for moving to it.
 
 ## Invariants (never violate)
 
@@ -40,7 +42,7 @@ change to the API or to a provider's documented behaviour needs a new major vers
 - **Secrets stay secret.** Secret values are never logged, never put in exception messages, `toString` or test
   output. A client takes and returns values only as a `Secret`; `read` returns a new one the caller owns, the client
   copies the one `addVersion` is given, and it wipes its own copies when it no longer needs them and on `close()`.
-- **No secret on the Java heap (4.0).** Library code keeps secret values, and credentials that grant
+- **No secret on the Java heap (from 3.1).** Library code keeps secret values, and credentials that grant
   access to secrets (access and refresh tokens), only in guarded native memory (FFM, `java.lang.foreign`): never in a
   heap array, a `String` or a heap `ByteBuffer`, except the hand-over copy a caller asks for, wiped when its callback
   returns. No runtime dependency that holds them on the heap. A canary heap-dump test proves each read and write path.
@@ -55,7 +57,7 @@ change to the API or to a provider's documented behaviour needs a new major vers
   section for the version merged first; CI never publishes to Central, and the `central` profile refuses a SNAPSHOT
   version or dependency. SNAPSHOTs only from CI to maven.descoped.io. Never add
   `<distributionManagement>`, and no AWS account ID or CodeArtifact endpoint in any public file (POM, workflow,
-  deployed POM, CI log). Tags are `v<version>` from `v4.0.0` on; 3.0.0 and the modules' older tags
+  deployed POM, CI log). Tags are `v<version>` from `v3.1.0` on; 3.0.0 and the modules' older tags
   (`secrets-client-api/2.0.3`) stay. How: [RELEASING.md](../RELEASING.md).
 - **SonarCloud**: one project, `descoped_secrets-client-project`, for the whole reactor, with one JaCoCo report over
   every module (`secrets-coverage`, never published), so the providers' tests count for the API module's code.
