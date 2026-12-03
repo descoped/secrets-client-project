@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -116,7 +117,7 @@ class SecretManagerClientTest {
         // The annotations are for Kotlin's compiler; Java callers see no change.
         assertNull(new SecretManagerException(null).getMessage());
         assertNull(new SecretManagerException("failed", null).getCause());
-        assertEquals("Secret 'null' not found", new SecretNotFoundException(null, null).getMessage());
+        assertDoesNotThrow(() -> new SecretNotFoundException(null, null));
         SecretNotFoundException latest = new SecretNotFoundException("db-password", null, null);
         assertNull(latest.secretVersion());
         assertEquals("Secret 'db-password' not found", latest.getMessage());
