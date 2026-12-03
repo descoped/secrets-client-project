@@ -114,7 +114,8 @@ class SecretManagerClientTest {
     @Test
     void theExceptionsRefuseANullMessageOrNameAndAcceptANullVersionOrCause() {
         assertThrows(NullPointerException.class, () -> new SecretManagerException(null));
-        assertThrows(NullPointerException.class, () -> new SecretManagerException(null, new RuntimeException()));
+        RuntimeException cause = new RuntimeException();
+        assertThrows(NullPointerException.class, () -> new SecretManagerException(null, cause));
         assertThrows(NullPointerException.class, () -> new SecretNotFoundException(null, "1"));
         assertThrows(NullPointerException.class, () -> new SecretNotFoundException(null, null));
 

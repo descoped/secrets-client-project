@@ -240,12 +240,15 @@ public final class SecretMemory implements AutoCloseable {
     }
 
     /** Wipes and unmaps the bounce memory; a failure to do so is added to {@code failure}, or thrown if none. */
-    private static void closeBounce(Pool bouncePool, Block bounceBlock, Exception failure) {
+    private static void closeBounce(@Nullable Pool bouncePool, @Nullable Block bounceBlock,
+                                    @Nullable Exception failure) {
         if (bouncePool == null) {
             return;
         }
         try {
-            bounceBlock.close();
+            if (bounceBlock != null) {
+                bounceBlock.close();
+            }
             bouncePool.close();
         } catch (RuntimeException e) {
             if (failure == null) {
@@ -262,13 +265,13 @@ public final class SecretMemory implements AutoCloseable {
 
         private final SecretMemory memory;
         /** Ordinary pages the channel reads into, for memory the kernel cannot pin; {@code null} otherwise. */
-        private final Block bounceBlock;
+        private final @Nullable Block bounceBlock;
         private final ReadableByteChannel channel;
         private final long maxLength;
         private long filled;
         private boolean ended;
 
-        Reader(SecretMemory memory, Block bounceBlock, ReadableByteChannel channel, long maxLength) {
+        Reader(SecretMemory memory, @Nullable Block bounceBlock, ReadableByteChannel channel, long maxLength) {
             this.memory = memory;
             this.bounceBlock = bounceBlock;
             this.channel = channel;
@@ -316,7 +319,7 @@ public final class SecretMemory implements AutoCloseable {
         private void fill(MemorySegment segment) {
             try {
                 while (!ended && filled < segment.byteSize()) {
-                    long n = bounceBlock == null ? readInto(segment) : readThroughBounce(segment);
+                    long n = bounceBlock == null ? readInto(segment) : readThroughBounce(bounceBlock, segment);
                     if (n < 0) {
                         ended = true;
                     } else {
@@ -333,11 +336,11 @@ public final class SecretMemory implements AutoCloseable {
         }
 
         /** Reads into the bounce block, copies what came into {@code segment}, and zeroes it in the bounce block. */
-        private long readThroughBounce(MemorySegment segment) {
-            long room = Math.min(bounceBlock.length, segment.byteSize() - filled);
+        private long readThroughBounce(Block bounce, MemorySegment segment) {
+            long room = Math.min(bounce.length, segment.byteSize() - filled);
             long at = filled;
             long[] n = {0};
-            bounceBlock.write(pages -> {
+            bounce.write(pages -> {
                 try {
                     n[0] = channel.read(pages.asSlice(0, room).asByteBuffer());
                 } catch (IOException e) {
@@ -556,7 +559,7 @@ public final class SecretMemory implements AutoCloseable {
                             + " memlock=...), or set " + LOCK_KEY + "=preferred to use it unlocked"
                             : "Cannot map guarded secret memory: " + e.getMessage(), e);
                 }
-                logBacking(slab);
+                logBacking(os, slab);
                 if (!slab.locked() && UNLOCKED_LOGGED.compareAndSet(false, true)) {
                     LOG.log(System.Logger.Level.WARNING, "Secret memory could not be locked and may be swapped ("
                             + LOCK_KEY + "=preferred); raise the locked-memory limit (RLIMIT_MEMLOCK) to lock it");
@@ -567,7 +570,7 @@ public final class SecretMemory implements AutoCloseable {
         }
 
         /** Says once per JVM whether Linux memory comes from {@code memfd_secret}, and if not, why. */
-        private void logBacking(Slab slab) {
+        private static void logBacking(Native os, Slab slab) {
             if (Native.platform() != Native.Platform.LINUX || !BACKING_LOGGED.compareAndSet(false, true)) {
                 return;
             }
@@ -639,7 +642,7 @@ public final class SecretMemory implements AutoCloseable {
             }
         }
 
-        private static RuntimeException add(RuntimeException first, RuntimeException next) {
+        private static RuntimeException add(@Nullable RuntimeException first, RuntimeException next) {
             if (first == null) {
                 return next;
             }
