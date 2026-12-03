@@ -14,12 +14,11 @@
       "automerge": true
     },
     {
-      "description": "The site's pnpm installs nothing published less than a day ago (minimumReleaseAge), so a PR opened sooner fails the Pages build. krantho is excluded there and here: its releases are used the day they come out",
+      "description": "The site's pnpm installs nothing published less than a day ago (minimumReleaseAge in site/pnpm-workspace.yaml), so a PR opened sooner fails the Pages build: change both together. krantho is excluded there and here: its releases are used the day they come out. A list of only negated patterns matches every other package; Renovate refuses * next to other patterns",
       "matchManagers": [
         "npm"
       ],
       "matchPackageNames": [
-        "*",
         "!@krantho/**"
       ],
       "minimumReleaseAge": "1 day"
