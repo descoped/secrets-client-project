@@ -122,6 +122,7 @@ release-deploy version *args: _jdk
 
 # Whether a version is on Maven Central (repo1) yet; with minutes, waits up to that long. Usage: just central 3.1.0 [45]
 central version minutes="0":
+    [[ "{{minutes}}" =~ ^[0-9]+$ ]] || { echo "minutes must be a whole number, e.g. just central 3.1.0 45"; exit 2; }; \
     url=https://repo1.maven.org/maven2/io/descoped/secrets/secrets-client-api/{{version}}/secrets-client-api-{{version}}.pom; \
     end=$(( $(date +%s) + {{minutes}} * 60 )); \
     while :; do \
