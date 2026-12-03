@@ -1,7 +1,6 @@
 package io.descoped.secrets.api.http;
 
 import io.descoped.secrets.api.internal.Utf8;
-import org.jspecify.annotations.Nullable;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
@@ -12,8 +11,6 @@ import java.util.zip.CRC32C;
  * CRC32C. Nothing here copies a byte to the Java heap; every method also works on heap segments, for values that are
  * not secret.
  */
-// "exports": @Nullable in a signature, and JSpecify is not transitive on purpose; users never need it.
-@SuppressWarnings("exports")
 public final class Codec {
 
     private static final byte[] BASE64 =
@@ -192,18 +189,18 @@ public final class Codec {
      * @return the number of bytes
      * @throws MalformedException if an escape is invalid
      */
-    public static long unescape(MemorySegment src, @Nullable MemorySegment dst) throws MalformedException {
+    public static long unescape(MemorySegment src, MemorySegment dst) throws MalformedException {
         return new Unescaper(src, dst).run();
     }
 
     /** Walks a JSON string's content once, writing (or only counting) the unescaped bytes. */
     private static final class Unescaper {
         private final MemorySegment src;
-        private final @Nullable MemorySegment dst;
+        private final MemorySegment dst;
         private long in;
         private long out;
 
-        Unescaper(MemorySegment src, @Nullable MemorySegment dst) {
+        Unescaper(MemorySegment src, MemorySegment dst) {
             this.src = src;
             this.dst = dst;
         }
@@ -298,7 +295,7 @@ public final class Codec {
             return cp < 0x10000 ? 3 : 4;
         }
 
-        private static long putUtf8(@Nullable MemorySegment dst, long out, int cp) {
+        private static long putUtf8(MemorySegment dst, long out, int cp) {
             int length = utf8Length(cp);
             if (dst != null) {
                 switch (length) {

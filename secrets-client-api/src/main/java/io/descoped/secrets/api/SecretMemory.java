@@ -3,10 +3,10 @@ package io.descoped.secrets.api;
 import io.descoped.secrets.api.internal.GuardedSlab;
 import io.descoped.secrets.api.internal.Native;
 import io.descoped.secrets.api.internal.NativeException;
-import org.jspecify.annotations.Nullable;
 import io.descoped.secrets.api.internal.PlainSlab;
 import io.descoped.secrets.api.internal.Slab;
 import io.descoped.secrets.api.internal.Utf8;
+import org.jspecify.annotations.NullUnmarked;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -240,15 +240,13 @@ public final class SecretMemory implements AutoCloseable {
     }
 
     /** Wipes and unmaps the bounce memory; a failure to do so is added to {@code failure}, or thrown if none. */
-    private static void closeBounce(@Nullable Pool bouncePool, @Nullable Block bounceBlock,
-                                    @Nullable Exception failure) {
+    @NullUnmarked // implementation, not API: its nulls are its own
+    private static void closeBounce(Pool bouncePool, Block bounceBlock, Exception failure) {
         if (bouncePool == null) {
             return;
         }
         try {
-            if (bounceBlock != null) {
-                bounceBlock.close();
-            }
+            bounceBlock.close();
             bouncePool.close();
         } catch (RuntimeException e) {
             if (failure == null) {
@@ -259,19 +257,20 @@ public final class SecretMemory implements AutoCloseable {
     }
 
     /** One {@link #read(ReadableByteChannel, long)}: into a buffer that doubles until the end, then the exact size. */
+    @NullUnmarked // implementation, not API: its nulls are its own
     private static final class Reader {
         private static final long INITIAL = 4096;
         static final long BOUNCE = 64L * 1024;
 
         private final SecretMemory memory;
         /** Ordinary pages the channel reads into, for memory the kernel cannot pin; {@code null} otherwise. */
-        private final @Nullable Block bounceBlock;
+        private final Block bounceBlock;
         private final ReadableByteChannel channel;
         private final long maxLength;
         private long filled;
         private boolean ended;
 
-        Reader(SecretMemory memory, @Nullable Block bounceBlock, ReadableByteChannel channel, long maxLength) {
+        Reader(SecretMemory memory, Block bounceBlock, ReadableByteChannel channel, long maxLength) {
             this.memory = memory;
             this.bounceBlock = bounceBlock;
             this.channel = channel;
@@ -319,7 +318,7 @@ public final class SecretMemory implements AutoCloseable {
         private void fill(MemorySegment segment) {
             try {
                 while (!ended && filled < segment.byteSize()) {
-                    long n = bounceBlock == null ? readInto(segment) : readThroughBounce(bounceBlock, segment);
+                    long n = bounceBlock == null ? readInto(segment) : readThroughBounce(segment);
                     if (n < 0) {
                         ended = true;
                     } else {
@@ -336,11 +335,11 @@ public final class SecretMemory implements AutoCloseable {
         }
 
         /** Reads into the bounce block, copies what came into {@code segment}, and zeroes it in the bounce block. */
-        private long readThroughBounce(Block bounce, MemorySegment segment) {
-            long room = Math.min(bounce.length, segment.byteSize() - filled);
+        private long readThroughBounce(MemorySegment segment) {
+            long room = Math.min(bounceBlock.length, segment.byteSize() - filled);
             long at = filled;
             long[] n = {0};
-            bounce.write(pages -> {
+            bounceBlock.write(pages -> {
                 try {
                     n[0] = channel.read(pages.asSlice(0, room).asByteBuffer());
                 } catch (IOException e) {
@@ -451,11 +450,11 @@ public final class SecretMemory implements AutoCloseable {
      * The state of a {@code SecretMemory}: its slabs and open blocks. Separate from it, so that its cleaner can free
      * the memory once the {@code SecretMemory} is unreachable.
      */
+    @NullUnmarked // implementation, not API: its nulls are its own
     static final class Pool {
         private static final long PLAIN_SLAB_SIZE = 4096;
 
-        /** {@code null} when guarded memory is off ({@code secrets.memory.guard=off}). */
-        private final @Nullable Native os;
+        private final Native os;
         private final boolean lockRequired;
         /** Whether slabs use {@code memfd_secret} memory where the kernel offers it. */
         private final boolean hide;
@@ -465,7 +464,7 @@ public final class SecretMemory implements AutoCloseable {
         private volatile boolean closed;
         private volatile boolean closedExplicitly;
 
-        private Pool(@Nullable Native os, boolean lockRequired, boolean hide) {
+        private Pool(Native os, boolean lockRequired, boolean hide) {
             this.os = os;
             this.lockRequired = lockRequired;
             this.hide = hide;
@@ -559,7 +558,7 @@ public final class SecretMemory implements AutoCloseable {
                             + " memlock=...), or set " + LOCK_KEY + "=preferred to use it unlocked"
                             : "Cannot map guarded secret memory: " + e.getMessage(), e);
                 }
-                logBacking(os, slab);
+                logBacking(slab);
                 if (!slab.locked() && UNLOCKED_LOGGED.compareAndSet(false, true)) {
                     LOG.log(System.Logger.Level.WARNING, "Secret memory could not be locked and may be swapped ("
                             + LOCK_KEY + "=preferred); raise the locked-memory limit (RLIMIT_MEMLOCK) to lock it");
@@ -570,7 +569,7 @@ public final class SecretMemory implements AutoCloseable {
         }
 
         /** Says once per JVM whether Linux memory comes from {@code memfd_secret}, and if not, why. */
-        private static void logBacking(Native os, Slab slab) {
+        private void logBacking(Slab slab) {
             if (Native.platform() != Native.Platform.LINUX || !BACKING_LOGGED.compareAndSet(false, true)) {
                 return;
             }
@@ -642,7 +641,7 @@ public final class SecretMemory implements AutoCloseable {
             }
         }
 
-        private static RuntimeException add(@Nullable RuntimeException first, RuntimeException next) {
+        private static RuntimeException add(RuntimeException first, RuntimeException next) {
             if (first == null) {
                 return next;
             }
