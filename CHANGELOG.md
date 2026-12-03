@@ -1,13 +1,18 @@
 # Changelog
 
-All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
-[Semantic Versioning](https://semver.org/). All modules share one version.
+<!-- One section per release, newest first, headed `## <version>` exactly: the Release workflow (release.yml) takes
+     the section as the GitHub release's notes, and stops if it is missing. Write it for users: what changed for them,
+     and whether they need to do anything. Links are absolute, so they work on the release page too. Merge the section
+     in a pull request before release:prepare, so the tag holds it. -->
 
-## [Unreleased]
+All notable changes. Versions follow [Semantic Versioning](https://semver.org/). All modules share one version.
+
+## 4.0.0
 
 4.0 keeps secrets, and the tokens and keys that grant access to them, off the Java heap: in guarded native memory,
 over TLS too, proven by heap-dump tests for every path. A breaking release: see
-[Migrating from 3.x](docs/migrating.md#migrating-from-3x-to-40) and [the security model](docs/security.md).
+[Migrating from 3.x](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-3x-to-40)
+and [the security model](https://github.com/descoped/secrets-client-project/blob/master/docs/security.md).
 
 ### Added
 
@@ -51,7 +56,7 @@ over TLS too, proven by heap-dump tests for every path. A breaking release: see
   against a fake that checks every signature. Verified against real AWS: on ECS Fargate with the task role, and on
   EC2 with the instance profile (IMDSv2), both arm64. Fargate blocks `memfd_secret`, so there guarded memory uses
   locked anonymous pages.
-- [The security model](docs/security.md): what is protected and where protection ends, the credentials each provider
+- [The security model](https://github.com/descoped/secrets-client-project/blob/master/docs/security.md): what is protected and where protection ends, the credentials each provider
   accepts and refuses, what the platform must provide, the platforms verified, and what the canary tests prove.
 - Nullness for Kotlin: the API is `@NullMarked` ([JSpecify](https://jspecify.dev)), with `@Nullable` only where
   `null` is allowed (the version to read, `SecretNotFoundException.secretVersion()`, a cause), so Kotlin sees
@@ -62,7 +67,8 @@ over TLS too, proven by heap-dump tests for every path. A breaking release: see
 - Java 25 or later (was 17).
 - `SecretManagerClient` reads and writes only `Secret`s: `read(name)`, `read(name, version)` and
   `addVersion(name, Secret)` are what is left besides `close()` and `create`. A provider implements `read(String,
-  String)` and `addVersion(String, Secret)`. See [Migrating from 3.x](docs/migrating.md#migrating-from-3x-to-40).
+  String)` and `addVersion(String, Secret)`. See
+  [Migrating from 3.x](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-3x-to-40).
 - safe-configuration needs native access: `SecretManagerClient.create` fails without
   `--enable-native-access=io.descoped.secrets.api` (`ALL-UNNAMED` on the class path) unless
   `secrets.memory.guard=off`. Every provider needs it.
@@ -89,10 +95,11 @@ over TLS too, proven by heap-dump tests for every path. A breaking release: see
 - google-auth (with google-http-client, Guava, Gson) and Jackson from the Google provider: it depends on the API
   module only.
 
-## [3.0.0] - 2026-11-17
+## 3.0.0
 
-A breaking release: the four module repositories are now one, and every module is revised. The Maven coordinates
-are unchanged. See [Migrating from 2.x](docs/migrating.md).
+Released 2026-11-17. A breaking release: the four module repositories are now one, and every module is revised. The
+Maven coordinates are unchanged. See
+[Migrating from 2.x](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md).
 
 ### Changed
 
@@ -138,5 +145,3 @@ are unchanged. See [Migrating from 2.x](docs/migrating.md).
 ### Removed
 
 - Apache HttpClient 4, httpcore and commons-codec from the Google provider's dependencies (unused by google-auth).
-
-[3.0.0]: https://github.com/descoped/secrets-client-project/compare/secrets-client-api/2.0.3...3.0.0

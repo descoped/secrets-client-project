@@ -84,7 +84,7 @@ jobs:
   # across repositories: on a push to master (X.Y.Z-SNAPSHOT) and on a run by hand (X.Y.Z-<branch>-SNAPSHOT on a
   # branch other than master, so it never replaces master's). Never on a pull request or a tag. The role is taken
   # through GitHub's OIDC token: no secret. The POM has no distributionManagement, so a release version has nowhere to
-  # go (the target below applies to SNAPSHOTs only), and the guard below refuses one before anything is uploaded.
+  # go (the target below applies to SNAPSHOTs only), and the job skips the upload for one.
   snapshot:
     name: Publish SNAPSHOTs
     needs: build
@@ -121,17 +121,20 @@ jobs:
           ./mvnw --batch-mode --no-transfer-progress versions:set -DgenerateBackupPoms=false \
             -DnewVersion="${version%-SNAPSHOT}-${name}-SNAPSHOT"
 
+      # The release plugin's release commit is one on master: the job then skips the deploy and takes no credentials.
       - name: Only a SNAPSHOT
+        id: version
         run: |
           version=$(./mvnw -q help:evaluate -Dexpression=project.version -DforceStdout)
           case "$version" in
-            *-SNAPSHOT) echo "Publishing $version" ;;
-            *) echo "Not a SNAPSHOT: $version"; exit 1 ;;
+            *-SNAPSHOT) echo "Publishing $version"; echo "snapshot=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::notice::Not a SNAPSHOT, nothing to publish: $version"; echo "snapshot=false" >> "$GITHUB_OUTPUT" ;;
           esac
 
       # Last before the deploy, so no other step runs while the role's credentials exist. They are not exported to
       # the job's environment: only the deploy step gets them, for at most 15 minutes.
       - id: aws
+        if: steps.version.outputs.snapshot == 'true'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
         with:
           role-to-assume: ${{ secrets.CODEARTIFACT_SNAPSHOTS_ROLE_ARN }}
@@ -144,6 +147,7 @@ jobs:
       # account is the role's own and the publishing endpoint is looked up here, so neither is in a public file; both
       # are masked in the log. The role's ARN is an organization secret.
       - name: Deploy
+        if: steps.version.outputs.snapshot == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ steps.aws.outputs.aws-access-key-id }}
           AWS_SECRET_ACCESS_KEY: ${{ steps.aws.outputs.aws-secret-access-key }}
@@ -178,6 +182,8 @@ jobs:
           </settings>
           XML
           # The target is named here and applies to SNAPSHOTs only: a release version has no repository and fails.
+          # credentialScope strict sends the token only to the CodeArtifact origin; deployAtEnd uploads nothing
+          # unless every module built; -DskipITs keeps integration tests from running while credentials exist.
           ./mvnw --batch-mode --no-transfer-progress -Dmaven.repository.credentialScope=strict \
             -DaltSnapshotDeploymentRepository="descoped-snapshots::$url" -DdeployAtEnd=true \
             -DskipTests -DskipITs source:jar-no-fork deploy
