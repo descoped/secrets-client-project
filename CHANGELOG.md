@@ -53,8 +53,15 @@ over TLS too, proven by heap-dump tests for every path. A breaking release: see
   locked anonymous pages.
 - [The security model](docs/security.md): what is protected and where protection ends, the credentials each provider
   accepts and refuses, what the platform must provide, the platforms verified, and what the canary tests prove.
+- Nullness for Kotlin: the API is `@NullMarked` ([JSpecify](https://jspecify.dev)), with `@Nullable` only where
+  `null` is allowed (the version to read, `SecretNotFoundException.secretVersion()`, a cause), so Kotlin sees
+  non-null types. JSpecify is optional and `requires static`: users get no extra jar.
 
 ### Changed
+
+- service-provider-api 3.1.1.
+- `SecretManagerException` and `SecretNotFoundException` throw `NullPointerException` for a `null` message or
+  secret name.
 
 - Java 25 or later (was 17).
 - `SecretManagerClient` reads and writes only `Secret`s: `read(name)`, `read(name, version)` and

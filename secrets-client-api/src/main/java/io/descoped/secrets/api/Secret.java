@@ -1,6 +1,7 @@
 package io.descoped.secrets.api;
 
 import io.descoped.secrets.api.internal.Utf8;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
@@ -35,6 +36,8 @@ import java.util.function.Function;
  * freed when the garbage collector finds it, and that is logged. Thread-safe: callbacks may run concurrently, and
  * {@link #close()} waits for those in progress.
  */
+// "exports": @Nullable in a signature, and JSpecify is not transitive on purpose; users never need it.
+@SuppressWarnings("exports")
 public final class Secret implements AutoCloseable {
 
     private static final System.Logger LOG = System.getLogger(Secret.class.getName());
@@ -84,7 +87,7 @@ public final class Secret implements AutoCloseable {
      * @throws IllegalStateException if the secret is closed
      * @throws NullPointerException  if {@code action} is {@code null}
      */
-    public <R> R withSegment(Function<? super MemorySegment, ? extends R> action) {
+    public <R extends @Nullable Object> R withSegment(Function<? super MemorySegment, ? extends R> action) {
         Objects.requireNonNull(action, ACTION);
         return block.read(action);
     }
@@ -98,7 +101,7 @@ public final class Secret implements AutoCloseable {
      * @throws IllegalStateException if the secret is closed
      * @throws NullPointerException  if {@code action} is {@code null}
      */
-    public <R> R withBytes(Function<? super byte[], ? extends R> action) {
+    public <R extends @Nullable Object> R withBytes(Function<? super byte[], ? extends R> action) {
         Objects.requireNonNull(action, ACTION);
         return block.read(segment -> {
             byte[] bytes = segment.toArray(ValueLayout.JAVA_BYTE);
@@ -122,7 +125,7 @@ public final class Secret implements AutoCloseable {
      * @throws IllegalStateException  if the secret is closed
      * @throws NullPointerException   if {@code action} is {@code null}
      */
-    public <R> R withChars(Function<? super char[], ? extends R> action) {
+    public <R extends @Nullable Object> R withChars(Function<? super char[], ? extends R> action) {
         Objects.requireNonNull(action, ACTION);
         return block.read(segment -> {
             char[] chars;

@@ -1,6 +1,7 @@
 package io.descoped.secrets.api.http;
 
 import io.descoped.secrets.api.internal.Utf8;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
@@ -11,6 +12,8 @@ import java.util.zip.CRC32C;
  * CRC32C. Nothing here copies a byte to the Java heap; every method also works on heap segments, for values that are
  * not secret.
  */
+// "exports": @Nullable in a signature, and JSpecify is not transitive on purpose; users never need it.
+@SuppressWarnings("exports")
 public final class Codec {
 
     private static final byte[] BASE64 =
@@ -189,7 +192,7 @@ public final class Codec {
      * @return the number of bytes
      * @throws MalformedException if an escape is invalid
      */
-    public static long unescape(MemorySegment src, MemorySegment dst) throws MalformedException {
+    public static long unescape(MemorySegment src, @Nullable MemorySegment dst) throws MalformedException {
         return new Unescaper(src, dst).run();
     }
 

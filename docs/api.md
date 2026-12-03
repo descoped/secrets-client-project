@@ -70,7 +70,7 @@ Exception | When
 ```java
 public interface SecretManagerClient extends AutoCloseable {
 
-    Secret read(String secretName, String secretVersion);       // into guarded memory; null version = latest
+    Secret read(String secretName, @Nullable String secretVersion);  // into guarded memory; null = latest
     Secret read(String secretName);                             // latest
     String addVersion(String secretName, Secret secretValue);   // from guarded memory; returns the new version id
 
@@ -106,6 +106,9 @@ The provider cannot write (a read-only provider) | `UnsupportedOperationExceptio
 Any method after `close()`, except `close()` | `IllegalStateException`
 A `null` name or value | `NullPointerException`
 
+- Nothing in the API is `null` unless marked `@Nullable` ([JSpecify](https://jspecify.dev) `@NullMarked`): Kotlin
+  sees non-null types, and `secretVersion` and `SecretNotFoundException.secretVersion()` as `String?`. JSpecify is
+  needed only to compile the library; your build does not get it.
 - Exception messages name the secret, never its value, and neither do `toString()` or the cause chain.
 - `read` returns a new `Secret` that the caller owns and closes; closing the client closes it too. The client keeps
   no reference to it, nor to a `Secret` passed to `addVersion`, which stays the caller's to close.

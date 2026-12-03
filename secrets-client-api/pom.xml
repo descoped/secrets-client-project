@@ -21,6 +21,14 @@
             <artifactId>service-provider-api</artifactId>
             <version>${service-provider-api.version}</version>
         </dependency>
+        <!-- Nullness annotations for Kotlin: needed only to compile this module. Kotlin reads them from the class files
+             without the jar, and javac ignores them, so no user needs JSpecify (requires static, not transitive). -->
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+            <version>${jspecify.version}</version>
+            <optional>true</optional>
+        </dependency>
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
