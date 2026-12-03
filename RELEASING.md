@@ -56,28 +56,22 @@ older tags carry their module's name (`secrets-client-api/2.0.3`); those tags st
 ### 1. Prepare: version, tag
 
 ```sh
-./mvnw release:prepare
+just release-prepare 3.1.0 3.1.1-SNAPSHOT
 ```
 
-It asks for the release version (`3.1.0`), the tag (`v3.1.0`) and the next development version (`3.1.1-SNAPSHOT`).
-It builds and tests, commits the release version, tags it, commits the next SNAPSHOT and pushes both commits and the
-tag to master. The tag push runs CI on the tag. Then `./mvnw release:clean` removes the files it leaves
-(`release.properties`, `pom.xml.releaseBackup`).
-
-Without prompts (from a Claude Code session, which cannot answer them):
-`./mvnw -B release:prepare -DreleaseVersion=3.1.0 -DdevelopmentVersion=3.1.1-SNAPSHOT`.
+It runs `release:prepare` in batch mode with the release version (`3.1.0`, tagged `v3.1.0`) and the next development
+version (`3.1.1-SNAPSHOT`). It builds and tests, commits the release version, tags it, commits the next SNAPSHOT and
+pushes both commits and the tag to master. The tag push runs CI on the tag. Then `release:clean` removes the files it
+leaves (`release.properties`, `pom.xml.releaseBackup`).
 
 ### 2. Sign and upload to Central
 
 ```sh
-java -version
-clone=$(mktemp -d)/secrets-client-project-v3.1.0
-git clone --quiet --branch v3.1.0 . "$clone"
-cd "$clone"
-./mvnw -P central,sign,secrets deploy
-cd - && rm -rf "$(dirname "$clone")"
+just release-deploy 3.1.0
 ```
 
+It clones the tag into a temporary directory, runs `./mvnw -B -P central,sign,secrets deploy` there, prints the
+deployment id and whether it was validated, and removes the clone; the full log is in `target/just/release-deploy.log`.
 A clone in a temporary directory, never a git worktree: a worktree is registered in this repository and shows up in
 IntelliJ.
 
@@ -86,7 +80,7 @@ temporary `release-settings*.xml`. A deploy from a clone of the tag does the sam
 `release:prepare` writes such a file too, but it runs without `-P secrets`, so `~/.mavenrc` decrypts no token and the
 file holds only the unresolved `${env.…}` references.
 
-Run it on JDK 25, the JDK of `.java-version`: the build is reproducible (`project.build.outputTimestamp`), and another
+The recipes run on JDK 25, the JDK of `.java-version` (the justfile finds it, and refuses another): the build is reproducible (`project.build.outputTimestamp`), and another
 JDK writes another `Build-Jdk-Spec` into the jars, so they would no longer be the bytes a rebuild of the tag gives.
 
 It builds the tag with the profiles `central` and `sign`: every artifact is signed with the GPG key (gpg-agent asks
@@ -104,11 +98,12 @@ nothing else) and press Publish. Publishing is final: a version on Central can n
 ### 4. Publish the GitHub release
 
 ```sh
-gh workflow run release.yml -f version=3.1.0
-gh run watch
+just central 3.1.0
+just release-github 3.1.0
 ```
 
-It checks that the version is on Maven Central (and stops if it is not yet: run it again later), takes the section
+`just central` says whether the version is on Maven Central yet. `just release-github` runs the `Release` workflow
+(`release.yml`) and waits for it. It checks that the version is on Maven Central (and stops if it is not yet: run it again later), takes the section
 `## 3.1.0` of `CHANGELOG.md` at the tag as the notes, and publishes the release `v3.1.0`.
 
 Then, in a pull request, set the version in the README and in [Getting started](docs/getting-started.md) to the new

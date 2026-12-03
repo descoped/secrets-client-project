@@ -110,6 +110,10 @@ just live-google                 # the Google live test (needs SECRETS_GOOGLE_TE
 just live-aws                    # the AWS live test (SECRETS_AWS_TEST_REGION; _PROFILE, _CREDENTIALS as the test documents)
 just checks|wait|review|sonar <pr>  # a pull request's checks, waiting for them, the Claude review, SonarCloud
 just ci-log <run>                # the failing lines of a CI run
+just release-prepare <v> <next>  # release, only on the owner's word: tag v<v>, push (RELEASING.md step 1)
+just release-deploy <v>          # sign and upload the tag to the Central Portal (step 2; the owner presses Publish)
+just central <v>                 # whether <v> is on Maven Central yet
+just release-github <v>          # the GitHub release from CHANGELOG.md (step 4)
 ```
 
 ## Working in this repository (Claude Code)
@@ -124,4 +128,5 @@ just ci-log <run>                # the failing lines of a CI run
   a repository or release, `gh secret`, keychain reads). Keep it that minimal: never add `ask` or `deny` rules for
   regular operations. Pushing branches, creating, commenting on and merging pull requests (after the gate:
   CI, SonarCloud, the review triaged) are authorized; say in the same message what is applied and why. Releases still
-  wait for the owner's word (see the invariants).
+  wait for the owner's word (see the invariants), and then run only through the release recipes, never as ad-hoc
+  command lines: an operation never makes the owner approve a prompt.
