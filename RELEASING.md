@@ -77,11 +77,12 @@ IntelliJ.
 
 Never `release:perform`: for its forked build it writes the settings, with the Portal token in plain text, to a
 temporary `release-settings*.xml`. A deploy from a clone of the tag does the same work and writes no settings file.
-`release:prepare` writes such a file too, but it runs without `-P secrets`, so `~/.mavenrc` decrypts no token and the
-file holds only the unresolved `${env.…}` references.
+`release:prepare` writes such a file too, but `just release-prepare` runs it with `MAVEN_SKIP_RC=1`, so
+`~/.mavenrc` does not run, no token is loaded, and the file holds only the unresolved `${env.…}` references.
 
-The recipes run on JDK 25, the JDK of `.java-version` (the justfile finds it, and refuses another): the build is reproducible (`project.build.outputTimestamp`), and another
-JDK writes another `Build-Jdk-Spec` into the jars, so they would no longer be the bytes a rebuild of the tag gives.
+The recipes run on JDK 25, the JDK of `.java-version` (the justfile finds it, and refuses another): the build is
+reproducible (`project.build.outputTimestamp`), and another JDK writes another `Build-Jdk-Spec` into the jars, so
+they would no longer be the bytes a rebuild of the tag gives.
 
 It builds the tag with the profiles `central` and `sign`: every artifact is signed with the GPG key (gpg-agent asks
 for the passphrase), and the bundle is uploaded to the Central Portal. It is not published: the upload waits until the
@@ -102,24 +103,26 @@ just central 3.1.0
 just release-github 3.1.0
 ```
 
-`just central` says whether the version is on Maven Central yet. `just release-github` runs the `Release` workflow
-(`release.yml`) and waits for it. It checks that the version is on Maven Central (and stops if it is not yet: run it again later), takes the section
-`## 3.1.0` of `CHANGELOG.md` at the tag as the notes, and publishes the release `v3.1.0`.
+`just central` (optional) says whether the version is on Maven Central yet. `just release-github` runs the `Release`
+workflow (`release.yml`) and waits for that run. The workflow checks that the version is on Maven Central (and stops
+if it is not yet: run it again later), takes the section `## 3.1.0` of `CHANGELOG.md` at the tag as the notes, and
+publishes the release `v3.1.0`.
 
 Then, in a pull request, set the version in the README and in [Getting started](docs/getting-started.md) to the new
 release.
 
 ## If something goes wrong
 
-- **`release:prepare` fails before it pushes**: `./mvnw release:rollback`, fix, and prepare again.
+- **`release:prepare` fails before it pushes**: `just release-rollback`, fix, and prepare again.
 - **The deploy fails, or the Portal rejects the deployment**: never just run it again; every upload may count
   against the monthly file count. First look in the Portal under Deployments: is there a deployment for the version,
   and in what state? Find the cause and fix it. Drop a failed deployment, then run step 2 once more; the tag was
-  tested by `release:prepare`, so it can skip the tests (`-DskipTests`). A deployment that is only validated is
-  published or dropped, never uploaded again.
+  tested by `release:prepare`, so it can skip the tests (`just release-deploy <version> -DskipTests`). A deployment
+  that is only validated is published or dropped, never uploaded again.
 - **The upload fails with `401`**: the token was not sent. Check the `central` server and its `repositoryOrigins` in
   `settings.xml`, that the run had `-P secrets`, and that the token is still valid.
 - **A tag was pushed but nothing is published**: fix forward, or delete the tag and revert the release commits, only
   while nothing for the version is on Central.
-- **The `Release` workflow fails**: fix the cause and run it again; a rerun updates the release it created. If the tag
-  has no section for the version, make the release by hand: `gh release create v<version> --verify-tag` with the notes.
+- **The `Release` workflow fails**: fix the cause and run `just release-github <version>` again; a rerun updates the
+  release it created. If the tag has no section for the version, make the release by hand: `gh release create
+  v<version> --verify-tag` with the notes.

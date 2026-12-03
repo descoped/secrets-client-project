@@ -111,7 +111,8 @@ just live-aws                    # the AWS live test (SECRETS_AWS_TEST_REGION; _
 just checks|wait|review|sonar <pr>  # a pull request's checks, waiting for them, the Claude review, SonarCloud
 just ci-log <run>                # the failing lines of a CI run
 just release-prepare <v> <next>  # release, only on the owner's word: tag v<v>, push (RELEASING.md step 1)
-just release-deploy <v>          # sign and upload the tag to the Central Portal (step 2; the owner presses Publish)
+just release-rollback            # undo a release-prepare that failed before it pushed
+just release-deploy <v> [args]   # sign and upload the tag to the Central Portal (step 2; the owner presses Publish)
 just central <v>                 # whether <v> is on Maven Central yet
 just release-github <v>          # the GitHub release from CHANGELOG.md (step 4)
 ```
