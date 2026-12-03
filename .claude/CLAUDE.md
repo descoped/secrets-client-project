@@ -113,7 +113,7 @@ just ci-log <run>                # the failing lines of a CI run
 just release-prepare <v> <next>  # release, only on the owner's word: tag v<v>, push (RELEASING.md step 1)
 just release-rollback            # undo a release-prepare that failed before it pushed
 just release-deploy <v> [args]   # sign and upload the tag to the Central Portal (step 2; the owner presses Publish)
-just central <v>                 # whether <v> is on Maven Central yet
+just central <v> [minutes]       # whether <v> is on Maven Central yet, waiting up to [minutes]
 just release-github <v>          # the GitHub release from CHANGELOG.md (step 4)
 ```
 

@@ -10,8 +10,8 @@ breaks anything says so here, and the migration guide has a section for it.
 
 ## 3.1.0
 
-3.1 keeps secrets, and the tokens and keys that grant access to them, off the Java heap: in guarded native memory,
-over TLS too, proven by heap-dump tests for every path. A breaking release: see
+Released 2026-12-03. 3.1 keeps secrets, and the tokens and keys that grant access to them, off the Java heap: in
+guarded native memory, over TLS too, proven by heap-dump tests for every path. A breaking release: see
 [Migrating from 3.0](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-30-to-31)
 and [the security model](https://github.com/descoped/secrets-client-project/blob/master/docs/security.md).
 

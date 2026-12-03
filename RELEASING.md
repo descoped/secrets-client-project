@@ -103,7 +103,8 @@ just central 3.1.0
 just release-github 3.1.0
 ```
 
-`just central` (optional) says whether the version is on Maven Central yet. `just release-github` runs the `Release`
+`just central` (optional) says whether the version is on Maven Central yet; `just central 3.1.0 45` waits up to 45
+minutes for it. `just release-github` runs the `Release`
 workflow (`release.yml`) and waits for that run. The workflow checks that the version is on Maven Central (and stops
 if it is not yet: run it again later), takes the section `## 3.1.0` of `CHANGELOG.md` at the tag as the notes, and
 publishes the release `v3.1.0`.
