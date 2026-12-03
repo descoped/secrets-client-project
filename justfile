@@ -120,10 +120,16 @@ release-deploy version *args: _jdk
     if [ "$status" -ne 0 ]; then mkdir -p {{logs}}; cp "$log" {{logs}}/; echo "The full log: {{logs}}/release-deploy.log"; fi; \
     exit "$status"
 
-# Whether a version is on Maven Central (repo1) yet
-central version:
-    code=$(curl -s -o /dev/null -w '%{http_code}' https://repo1.maven.org/maven2/io/descoped/secrets/secrets-client-api/{{version}}/secrets-client-api-{{version}}.pom); \
-    if [ "$code" = 200 ]; then echo "{{version}} is on Maven Central"; else echo "{{version}} is not on Maven Central yet (HTTP $code)"; exit 1; fi
+# Whether a version is on Maven Central (repo1) yet; with minutes, waits up to that long. Usage: just central 3.1.0 [45]
+central version minutes="0":
+    url=https://repo1.maven.org/maven2/io/descoped/secrets/secrets-client-api/{{version}}/secrets-client-api-{{version}}.pom; \
+    end=$(( $(date +%s) + {{minutes}} * 60 )); \
+    while :; do \
+        code=$(curl -s -o /dev/null -w '%{http_code}' "$url"); \
+        if [ "$code" = 200 ]; then echo "{{version}} is on Maven Central"; exit 0; fi; \
+        [ "$(date +%s)" -lt "$end" ] || { echo "{{version}} is not on Maven Central yet (HTTP $code)"; exit 1; }; \
+        sleep 30; \
+    done
 
 # Step 4: the GitHub release from CHANGELOG.md's section, once the version is on Central; waits for this run, not an older one
 release-github version:

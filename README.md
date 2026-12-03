@@ -29,21 +29,20 @@ Add the API, and the provider you use at runtime:
 <dependency>
     <groupId>io.descoped.secrets</groupId>
     <artifactId>secrets-client-api</artifactId>
-    <version>3.1.0-SNAPSHOT</version>
+    <version>3.1.0</version>
 </dependency>
 <dependency>
     <groupId>io.descoped.secrets</groupId>
     <artifactId>secrets-provider-google-secret-manager</artifactId>
-    <version>3.1.0-SNAPSHOT</version>
+    <version>3.1.0</version>
     <scope>runtime</scope>
 </dependency>
 ```
 
-Releases are on Maven Central and need nothing but the dependency; 3.0.0 there has the earlier API. 3.1 is published
-as `3.1.0-SNAPSHOT`. SNAPSHOTs are never on Maven Central: CI publishes them to `https://maven.descoped.io/`,
-`X.Y.Z-SNAPSHOT` from `master` and `X.Y.Z-<branch>-SNAPSHOT` from a branch. Builds older than the newest are deleted
-after 14 days, and a branch SNAPSHOT 30 days after its last build, so depend on `X.Y.Z-SNAPSHOT`, never on a
-timestamped build. To use one, add the repository to your POM's `<repositories>`:
+Releases are on Maven Central and need nothing but the dependency. SNAPSHOTs are never on Maven Central: CI
+publishes them to `https://maven.descoped.io/`, `X.Y.Z-SNAPSHOT` from `master` and `X.Y.Z-<branch>-SNAPSHOT` from a
+branch. Builds older than the newest are deleted after 14 days, and a branch SNAPSHOT 30 days after its last build, so
+depend on `X.Y.Z-SNAPSHOT`, never on a timestamped build. To use one, add the repository to your POM's `<repositories>`:
 
 ```xml
 <repository>
