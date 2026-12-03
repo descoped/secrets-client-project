@@ -14,9 +14,13 @@
       "automerge": true
     },
     {
-      "description": "The site's pnpm installs nothing published less than a day ago (minimumReleaseAge), so a PR opened sooner fails the Pages build",
+      "description": "The site's pnpm installs nothing published less than a day ago (minimumReleaseAge), so a PR opened sooner fails the Pages build. krantho is excluded there and here: its releases are used the day they come out",
       "matchManagers": [
         "npm"
+      ],
+      "matchPackageNames": [
+        "*",
+        "!@krantho/**"
       ],
       "minimumReleaseAge": "1 day"
     },
