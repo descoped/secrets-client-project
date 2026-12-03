@@ -61,7 +61,7 @@ a private key would put the key on the Java heap, since the JDK signs only with 
 anyway; on Google Cloud, the metadata server gives the token of the attached service account.
 
 The access token is fetched on the first request, held in guarded memory, and replaced when it has less than three
-minutes left. The `secrets.service-account-key-path` key of 3.x is refused with a message.
+minutes left. The `secrets.service-account-key-path` key of 3.0 is refused with a message.
 
 ## Permissions
 

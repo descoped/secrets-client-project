@@ -34,6 +34,6 @@ Anything that breaks the library's promises about secrets ([the security model](
 
 Version | Supported
 ---|---
-3.1 and later | yes, from 3.1.0
+3.1.x | yes
 3.0.x | yes
 2.x and older | no; upgrade ([migration guide](docs/migrating.md))

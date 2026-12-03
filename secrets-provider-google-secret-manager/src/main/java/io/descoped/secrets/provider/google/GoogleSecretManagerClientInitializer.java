@@ -116,7 +116,7 @@ public final class GoogleSecretManagerClientInitializer implements SecretManager
     /** The default metadata server. */
     public static final String DEFAULT_METADATA_ENDPOINT = "http://metadata.google.internal";
 
-    /** The key of 3.x, which named a service-account key; refused with a message. */
+    /** The key of 3.0, which named a service-account key; refused with a message. */
     private static final String REMOVED_KEY_PATH_KEY = "secrets.service-account-key-path";
     private static final Pattern PROJECT = Pattern.compile("[a-z0-9][a-z0-9-]{0,62}");
     private static final Pattern LOCATION = Pattern.compile("[a-z0-9-]{1,63}");

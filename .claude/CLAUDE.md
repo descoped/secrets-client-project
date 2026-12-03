@@ -24,9 +24,9 @@ Until 2026-11 every module was a repository of its own; their histories were imp
 (old tags prefixed with the module name, e.g. `secrets-client-api/2.0.3`). 3.0.0 (2026-11-17) is the first release
 from this repository, with new module and package names, a revised API and revised providers; `CHANGELOG.md` and
 `docs/migrating.md` describe the changes. The owner chooses each version number; it does not follow semantic
-versioning. 3.1.0 follows 3.0.0 although it breaks the API and the providers' documented behaviour (Ove,
-2026-12-03). So a release that breaks anything says so in its `CHANGELOG.md` section, and `docs/migrating.md` has a
-section for moving to it.
+versioning. 3.1.0 follows 3.0.0 although it breaks the API and the providers' documented behaviour (the owner's
+decision, 2026-12-03). So a release that breaks anything says so in its `CHANGELOG.md` section, and
+`docs/migrating.md` has a section for moving to it.
 
 ## Invariants (never violate)
 

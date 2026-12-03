@@ -8,8 +8,9 @@ order: 11
 
 ## Migrating from 3.0 to 3.1
 
-3.1 breaks the 3.0 API and needs Java 25, although its version number is a minor one. It keeps values, and the credentials that grant access to them, off the Java heap, so the client hands values over
-only as a `Secret`, in guarded memory. [The security model](security.md) says what that protects and where it ends.
+3.1 breaks the 3.0 API and needs Java 25, although its version number is a minor one. It keeps values, and the
+credentials that grant access to them, off the Java heap, so the client hands values over only as a `Secret`, in
+guarded memory. [The security model](security.md) says what that protects and where it ends.
 The Maven coordinates are unchanged.
 
 ### The platform
