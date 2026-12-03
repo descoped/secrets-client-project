@@ -1,7 +1,7 @@
 # secrets-client-project development recipes. Run `just` to list them.
 #
-# Everything here only builds, tests or reads. What publishes or changes something outside the working tree (push,
-# pull request, merge, comment, release) is not a recipe.
+# Everything here builds, tests or reads, except the release recipes, which run only on the owner's word
+# (RELEASING.md). Other publishing (push, pull request, merge, comment) is not a recipe.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 set quiet
@@ -96,6 +96,45 @@ live-aws: _jdk
     : "${SECRETS_AWS_TEST_REGION:?set SECRETS_AWS_TEST_REGION}"
     ./mvnw -B verify -pl secrets-provider-aws-secrets-manager -am -Djacoco.skip=true \
         -Dsurefire.failIfNoSpecifiedTests=false -Dtest=AwsSecretsManagerLiveTest
+
+# ---------------------------------------------------------------- Release (only on the owner's word: RELEASING.md)
+
+# Step 1: build and test, commit the release, tag v<version>, commit <next>, push. Usage: just release-prepare 3.1.0 3.1.1-SNAPSHOT
+# MAVEN_SKIP_RC: ~/.mavenrc loads credentials only for -P secrets; skipping it makes sure prepare loads none.
+release-prepare version next: _jdk
+    MAVEN_SKIP_RC=1 ./mvnw -B release:prepare -DreleaseVersion={{version}} -DdevelopmentVersion={{next}}
+    MAVEN_SKIP_RC=1 ./mvnw -B -q release:clean
+
+# Undo a release:prepare that failed before it pushed (RELEASING.md, "If something goes wrong")
+release-rollback: _jdk
+    MAVEN_SKIP_RC=1 ./mvnw -B release:rollback
+    MAVEN_SKIP_RC=1 ./mvnw -B -q release:clean
+
+# Step 2: sign the tag's build and upload it to the Central Portal, from a clone of the tag; published only by Publish in the Portal.
+# Extra Maven arguments after the version, e.g. -DskipTests for a second try. The log is kept only when it fails.
+release-deploy version *args: _jdk
+    dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT; log="$dir/release-deploy.log"; \
+    git -c advice.detachedHead=false clone --quiet --branch v{{version}} . "$dir/secrets-client-project-v{{version}}"; \
+    status=0; (cd "$dir/secrets-client-project-v{{version}}" && ./mvnw -B -P central,sign,secrets deploy {{args}}) > "$log" 2>&1 || status=$?; \
+    grep -E "BUILD|deploymentId|validated|FAILED" "$log" || true; \
+    if [ "$status" -ne 0 ]; then mkdir -p {{logs}}; cp "$log" {{logs}}/; echo "The full log: {{logs}}/release-deploy.log"; fi; \
+    exit "$status"
+
+# Whether a version is on Maven Central (repo1) yet
+central version:
+    code=$(curl -s -o /dev/null -w '%{http_code}' https://repo1.maven.org/maven2/io/descoped/secrets/secrets-client-api/{{version}}/secrets-client-api-{{version}}.pom); \
+    if [ "$code" = 200 ]; then echo "{{version}} is on Maven Central"; else echo "{{version}} is not on Maven Central yet (HTTP $code)"; exit 1; fi
+
+# Step 4: the GitHub release from CHANGELOG.md's section, once the version is on Central; waits for this run, not an older one
+release-github version:
+    before=$(gh run list --workflow release.yml --event workflow_dispatch -L 1 --json databaseId -q '.[0].databaseId // ""'); \
+    gh workflow run release.yml -f version={{version}}; \
+    for i in $(seq 1 30); do \
+        run=$(gh run list --workflow release.yml --event workflow_dispatch -L 1 --json databaseId -q '.[0].databaseId // ""'); \
+        [ -n "$run" ] && [ "$run" != "$before" ] && break; run=""; sleep 2; \
+    done; \
+    [ -n "$run" ] || { echo "The Release run did not start within a minute"; exit 1; }; \
+    gh run watch "$run" --exit-status --interval 10 > /dev/null && gh release view v{{version}} --json url -q .url
 
 # ---------------------------------------------------------------- Pull requests (read only)
 
