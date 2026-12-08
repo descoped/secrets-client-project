@@ -190,7 +190,7 @@ importers:
         version: 1.1.5
       '@krantho/schema':
         specifier: ^1.1.4
-        version: 1.1.4(zod@4.6.7)
+        version: 1.1.5(zod@4.6.7)
       '@krantho/seo':
         specifier: ^1.1.4
         version: 1.1.4(react@19.3.1)
@@ -468,8 +468,16 @@ packages:
   '@krantho/persistence@1.1.4':
     resolution: {integrity: sha512-R4O+5Sn44yYkXG7Rs7H9l1fk/MNhlU3i7itrk4feJb30tENCSmsNoilfQSyc4La2bExIzYP/gt9MIpZQmPiTAg==}
 
+  '@krantho/persistence@1.1.5':
+    resolution: {integrity: sha512-UkYbEjOyhSYZxEsTFwXmWYjtCGFm+Af1a4N1NW6Zp4qn8sjAUKWDHjzeDOnC2HdSFq3z0FnAqjyOBocppMeYlg==}
+
   '@krantho/schema@1.1.4':
     resolution: {integrity: sha512-WRIcF5Uek4kfP1zwDuK+jsP54+OpwblIpy19fpfQHnIk70e/GAIg0JoHnKN8eNa3eEqG+e9I1UiBJAasjPgVzA==}
+    peerDependencies:
+      zod: ^4.4.3
+
+  '@krantho/schema@1.1.5':
+    resolution: {integrity: sha512-iAnMmVL8AZ0Z6mpWKTzeufONPvrS3MoQsp8WAgWupxT/cn7bF1bH8dSzNi3MAMkyG7wUBkHmE9hk2tXLcoQ0bw==}
     peerDependencies:
       zod: ^4.4.3
 
@@ -1608,11 +1616,25 @@ snapshots:
       '@krantho/seo-shared': 1.1.4
       yaml: 2.9.1
 
+  '@krantho/persistence@1.1.5':
+    dependencies:
+      '@krantho/core': 1.1.5
+      '@krantho/seo-shared': 1.1.5
+      yaml: 2.9.1
+
   '@krantho/schema@1.1.4(zod@4.6.7)':
     dependencies:
       '@krantho/core': 1.1.4
       '@krantho/persistence': 1.1.4
       '@krantho/seo-shared': 1.1.4
+      gray-matter: 4.0.3
+      zod: 4.6.7
+
+  '@krantho/schema@1.1.5(zod@4.6.7)':
+    dependencies:
+      '@krantho/core': 1.1.5
+      '@krantho/persistence': 1.1.5
+      '@krantho/seo-shared': 1.1.5
       gray-matter: 4.0.3
       zod: 4.6.7
 
