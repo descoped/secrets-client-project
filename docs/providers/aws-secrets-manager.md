@@ -37,7 +37,7 @@ Key | Description
 `secrets.connect-timeout` | ISO-8601 duration for connecting, default `PT10S`
 `secrets.request-timeout` | ISO-8601 duration for a whole request, default `PT30S`
 `secrets.tls.ca-file` | a PEM file of the only certificates to trust, such as a private CA; the system's trusted certificates when absent
-`secrets.memory.guard`, `secrets.memory.lock` | the guarded memory; see [the API](../api.md#guarded-memory-secretmemory-and-secret)
+`safe.memory.guard`, `safe.memory.lock` | the guarded memory; see [the API](../api.md#guarded-memory-secretmemory-and-secret)
 
 ```java
 try (SecretManagerClient client = SecretManagerClient.create(Map.of(

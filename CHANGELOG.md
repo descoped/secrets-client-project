@@ -12,7 +12,7 @@ breaks anything says so here, and the migration guide has a section for it.
 
 Not released yet. Guarded memory, TLS and SHA-256/HMAC-SHA256 moved out of the API module into
 [safe-buffers](https://github.com/descoped/safe-buffers), a library of their own that the API module requires. They
-work as before; their package, the JVM flag and their exception changed. A breaking release: see
+work as before; their package, the JVM flag, their configuration keys and their exception changed. A breaking release: see
 [Migrating from 3.1](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-31-to-32).
 
 ### Changed
@@ -22,6 +22,10 @@ work as before; their package, the JVM flag and their exception changed. A break
   `io.descoped.secrets.api` reads them and gets the jar with the API.
 - Native access is for safe-buffers' module, the only one that makes native calls:
   `--enable-native-access=io.descoped.safe` (still `ALL-UNNAMED` on the class path).
+- The guarded-memory configuration keys are `safe.memory.guard` and `safe.memory.lock` (were `secrets.memory.guard`
+  and `secrets.memory.lock`), with the same values and defaults. The old names are ignored, so rename them: a test
+  with `secrets.memory.guard=off` would get guarded memory, and a container with `secrets.memory.lock=preferred` and a
+  low locked-memory limit would fail with "Cannot lock".
 - Failures of guarded memory and OpenSSL are `io.descoped.safe.SafeBuffersException`, from every provider: no native
   access, an unsupported platform, memory that cannot be locked, OpenSSL 3 missing, and invalid UTF-8 in `withChars`.
   Every other failure is a `SecretManagerException` as before, and so is a CA file (`secrets.tls.ca-file`) that cannot
