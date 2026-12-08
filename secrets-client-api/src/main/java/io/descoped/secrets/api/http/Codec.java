@@ -1,6 +1,6 @@
 package io.descoped.secrets.api.http;
 
-import io.descoped.secrets.api.internal.Utf8;
+import io.descoped.safe.Utf8;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;

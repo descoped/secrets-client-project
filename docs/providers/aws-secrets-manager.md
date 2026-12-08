@@ -14,8 +14,8 @@ session token and the values are never on the Java heap.
 - Maven: `io.descoped.secrets:secrets-provider-aws-secrets-manager`, scope `runtime`
 - Provider name: `aws-secrets-manager`
 - JPMS module: `io.descoped.secrets.provider.aws`; only the initializer is public
-- Depends on: [secrets-client-api](../api.md) only
-- Needs native access: `--enable-native-access=io.descoped.secrets.api` (`ALL-UNNAMED` on the class path)
+- Depends on: [secrets-client-api](../api.md) only (and, through it, safe-buffers)
+- Needs native access: `--enable-native-access=io.descoped.safe` (`ALL-UNNAMED` on the class path)
 - Needs OpenSSL 3: `libssl.so.3` and `libcrypto.so.3` on Linux (Debian and Ubuntu: the `libssl3` package, which
   minimal and distroless images may lack); on macOS, `brew install openssl@3`
 
@@ -37,7 +37,7 @@ Key | Description
 `secrets.connect-timeout` | ISO-8601 duration for connecting, default `PT10S`
 `secrets.request-timeout` | ISO-8601 duration for a whole request, default `PT30S`
 `secrets.tls.ca-file` | a PEM file of the only certificates to trust, such as a private CA; the system's trusted certificates when absent
-`secrets.memory.guard`, `secrets.memory.lock` | the guarded memory; see [the API](../api.md#guarded-memory-secretmemory-and-secret)
+`safe.memory.guard`, `safe.memory.lock` | the guarded memory; see [the API](../api.md#guarded-memory-secretmemory-and-secret)
 
 ```java
 try (SecretManagerClient client = SecretManagerClient.create(Map.of(

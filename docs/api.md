@@ -63,6 +63,7 @@ Exception | When
 `IllegalArgumentException` | `secrets.provider` is missing or blank, a key the provider requires is missing, or a value is invalid (for example a malformed project id, an endpoint that is not https, or a timeout that is not positive)
 `io.descoped.service.provider.api.ProviderException` | no provider, or more than one, has that name
 `SecretManagerException` | the provider cannot start (for example its file cannot be read)
+`io.descoped.safe.SafeBuffersException` | guarded memory cannot be created (no native access, an unsupported platform, a locked-memory limit too low), or OpenSSL 3 is missing for a provider that needs TLS
 `NullPointerException` | the map, or a key or value in it, is `null`
 
 ## The API
@@ -102,6 +103,7 @@ Situation | Result
 ---|---
 The secret or the version does not exist | `SecretNotFoundException` (a `SecretManagerException`), with `secretName()` and `secretVersion()`
 Any other failure: I/O, permissions, a remote error | `SecretManagerException`
+Guarded memory or OpenSSL fails (from [safe-buffers](https://github.com/descoped/safe-buffers-project)) | `SafeBuffersException`
 The provider cannot write (a read-only provider) | `UnsupportedOperationException` from `addVersion`
 Any method after `close()`, except `close()` | `IllegalStateException`
 A `null` name or value | `NullPointerException`
@@ -135,7 +137,11 @@ That is why the client hands values over only as a `Secret`, in guarded memory (
 ## Guarded memory: `SecretMemory` and `Secret`
 
 `SecretMemory` holds secret values off the Java heap, in memory the garbage collector never sees, moves or copies, and
-that is not in heap dumps. A `Secret` is one value in it.
+that is not in heap dumps. A `Secret` is one value in it. Both are in `io.descoped.safe`, from
+[safe-buffers](https://github.com/descoped/safe-buffers-project), which the API module requires transitively: an application
+that requires the API module reads them, and gets the jar with the API's dependency. Its
+[usage](https://github.com/descoped/safe-buffers-project/blob/main/docs/usage.md) is the full reference; this section is what
+the secrets client needs from it.
 
 ```java
 try (SecretMemory memory = SecretMemory.create(configuration);
@@ -151,9 +157,9 @@ try (SecretMemory memory = SecretMemory.create(configuration);
   pages are never accessible, so reading or writing past either end faults instead of reaching other memory.
 - **Accessible only while used.** A slab's pages are `PROT_NONE` unless a secret on them is being read, written or
   wiped.
-- **Never swapped.** The pages are locked with `mlock`. With `secrets.memory.lock=required` (the default) memory that
+- **Never swapped.** The pages are locked with `mlock`. With `safe.memory.lock=required` (the default) memory that
   cannot be locked is an error: raise the locked-memory limit (`ulimit -l`, `docker run --ulimit memlock=...`), or
-  set `secrets.memory.lock=preferred` to use it unlocked, which is logged once.
+  set `safe.memory.lock=preferred` to use it unlocked, which is logged once.
 - **Not in core dumps, not in a forked child** (Linux): `MADV_DONTDUMP`, and `MADV_WIPEONFORK` (or `MADV_DONTFORK`
   for `memfd_secret` memory).
 - **Hidden from the kernel** (Linux 5.14 and later): where the kernel offers `memfd_secret` (on by default since 6.5,
@@ -181,14 +187,15 @@ and what it does not.
 
 **Native access.** Guarded memory calls the C library (`mmap`, `mprotect`, `mlock`, `munlock`, `munmap`, `madvise`,
 `getpagesize`; on Linux also `ftruncate`, `close`, and `syscall` for `memfd_secret` and `getrandom`, which a seccomp
-profile must allow) through the Foreign Function & Memory API, so the JVM must be started with `--enable-native-access=io.descoped.secrets.api` (or
+profile must allow) through the Foreign Function & Memory API, so the JVM must be started with `--enable-native-access=io.descoped.safe` (or
 `--enable-native-access=ALL-UNNAMED` on the class path). Without it, `SecretMemory.create` refuses. It runs on Linux
-and macOS, on x86_64 and aarch64; elsewhere it refuses too. `secrets.memory.guard=off` gives plain off-heap memory
+and macOS, on x86_64 and aarch64; elsewhere it refuses too. `safe.memory.guard=off` gives plain off-heap memory
 without any of the protection above and without native access; it is meant for tests.
 
 ## JPMS
 
-An application module `requires io.descoped.secrets.api` and nothing else. The API module declares
+An application module `requires io.descoped.secrets.api` and nothing else; `io.descoped.safe` comes with it
+(`requires transitive`). The API module declares
 `uses io.descoped.secrets.api.SecretManagerClientInitializer`, so a provider module that is on the module path is
 resolved at startup without the application requiring it. On the class path, providers are found through
 `META-INF/services`.

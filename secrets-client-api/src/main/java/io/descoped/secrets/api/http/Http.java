@@ -1,8 +1,8 @@
 package io.descoped.secrets.api.http;
 
-import io.descoped.secrets.api.Secret;
-import io.descoped.secrets.api.SecretMemory;
-import io.descoped.secrets.api.tls.TlsContext;
+import io.descoped.safe.Secret;
+import io.descoped.safe.SecretMemory;
+import io.descoped.safe.tls.TlsContext;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

@@ -6,7 +6,7 @@
     <parent>
         <groupId>io.descoped.secrets</groupId>
         <artifactId>secrets-client-project</artifactId>
-        <version>3.1.1-SNAPSHOT</version>
+        <version>3.2.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>secrets-provider-google-secret-manager</artifactId>
@@ -31,9 +31,9 @@
         </dependency>
 
         <dependency>
-            <groupId>io.descoped.secrets</groupId>
-            <artifactId>secrets-test-support</artifactId>
-            <version>${project.version}</version>
+            <groupId>io.descoped.safe</groupId>
+            <artifactId>safe-buffers-test-support</artifactId>
+            <version>${safe-buffers.version}</version>
             <scope>test</scope>
         </dependency>
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # JPMS consumer smoke test. Builds the jars and copies the runtime dependencies, then runs an application module
-# that requires only io.descoped.secrets.api (no provider module, no `uses`) against every provider:
+# that requires only io.descoped.secrets.api (no provider module, no `uses`; safe-buffers' io.descoped.safe comes with
+# it, transitively) against every provider:
 #
 # - on the module path, where the API module's `uses` and service binding resolve the provider modules;
 # - on the class path, where META-INF/services registers the providers.
@@ -45,9 +46,10 @@ echo "== jdeps: requires that are missing or unused"
 jdeps --multi-release "$release" --module-path "$out/lib:$out/compile-only" --check \
     io.descoped.secrets.api,io.descoped.secrets.provider.safe,io.descoped.secrets.provider.google,io.descoped.secrets.provider.mounted,io.descoped.secrets.provider.aws
 
-# Guarded memory (safe-configuration, and every provider's read) needs native access for the API module.
+# Guarded memory (safe-configuration, and every provider's read) needs native access for safe-buffers' module, the
+# only one that makes restricted calls.
 echo "== module path"
-java --enable-native-access=io.descoped.secrets.api --module-path "$out/lib:$out/classes" \
+java --enable-native-access=io.descoped.safe --module-path "$out/lib:$out/classes" \
     --module consumer/consumer.Main module
 
 echo "== class path"
