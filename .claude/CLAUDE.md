@@ -64,9 +64,13 @@ decision, 2026-12-03). So a release that breaks anything says so in its `CHANGEL
   `SafeBuffersException` everywhere; configuration the provider reads (a CA file, say) is a `SecretManagerException`.
 - **Always the latest stable version** of every library, plugin and action. Pre-releases only on request. Old and
   outdated code and configuration is removed, not carried along.
-- **Publishing.** Releases only by the owner, or on his explicit word, to Maven Central, with `CHANGELOG.md`'s
-  section for the version merged first; CI never publishes to Central, and the `central` profile refuses a SNAPSHOT
-  version or dependency. SNAPSHOTs only from CI to maven.descoped.io. Never add
+- **Publishing.** Releases only on the owner's word ("release X.Y.Z" approves every step), to Maven Central, from
+  master only, by the `Release` workflow (`release.yml`: signed with the organization's release signing subkey,
+  published by the Portal itself), with `CHANGELOG.md`'s section for the version merged first; `ci.yml` never
+  publishes to Central, and the `central` profile refuses a SNAPSHOT version or dependency. Only artifacts users need
+  go to Central: every file counts against the namespace's monthly limit, so a module that is not a library (coverage,
+  tests, samples) is never in the bundle, and checksums are only the required MD5 and SHA-1. SNAPSHOTs only from CI on
+  master to maven.descoped.io (AWS CodeArtifact). Never add
   `<distributionManagement>`, and no AWS account ID or CodeArtifact endpoint in any public file (POM, workflow,
   deployed POM, CI log). Tags are `v<version>` from `v3.1.0` on; 3.0.0 and the modules' older tags
   (`secrets-client-api/2.0.3`) stay. How: [RELEASING.md](../RELEASING.md).
@@ -121,9 +125,11 @@ just checks|wait|review|sonar <pr>  # a pull request's checks, waiting for them,
 just ci-log <run>                # the failing lines of a CI run
 just release-prepare <v> <next>  # release, only on the owner's word: tag v<v>, push (RELEASING.md step 1)
 just release-rollback            # undo a release-prepare that failed before it pushed
-just release-deploy <v> [args]   # sign and upload the tag to the Central Portal (step 2; the owner presses Publish)
+just release-central <v>         # the Release workflow signs the tag and uploads it; the Portal publishes it (step 2)
+just release-dry-run <v>         # the Release workflow's dry run from master: builds and signs, uploads nothing
 just central <v> [minutes]       # whether <v> is on Maven Central yet, waiting up to [minutes]
-just release-github <v>          # the GitHub release from CHANGELOG.md (step 4)
+just release-github <v>          # the GitHub release from CHANGELOG.md (step 3)
+just release-snapshot            # CI on master by hand: the next SNAPSHOT after a release (step 4)
 ```
 
 ## Working in this repository (Claude Code)

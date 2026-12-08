@@ -88,10 +88,10 @@ documentation. What the secrets client takes responsibility for, and what it lea
 
 ### Releases and SNAPSHOTs
 
-Releases are on Maven Central. **No SNAPSHOT goes to Maven Central.** SNAPSHOTs of `master`, and of a branch when
-run by hand (`X.Y.Z-<branch>-SNAPSHOT`), are published by CI to `https://maven.descoped.io/` after a green build;
-releases never go there. Builds older than the newest are deleted after 14 days, and a branch SNAPSHOT 30 days after
-its last build, so depend on `X.Y.Z-SNAPSHOT`, never on a timestamped build. To use one, put the `<repository>`
+Releases are on Maven Central. **No SNAPSHOT goes to Maven Central.** SNAPSHOTs of `master`, and only of `master`,
+are published by CI to `https://maven.descoped.io/` after a green build; releases never go there. Builds older than
+the newest are deleted after 14 days, so depend on `X.Y.Z-SNAPSHOT`, never on a timestamped build. To use one, put
+the `<repository>`
 element below in your POM's `<repositories>`, or the whole profile in your `~/.m2/settings.xml`:
 
 ```xml
