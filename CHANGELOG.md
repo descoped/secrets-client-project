@@ -12,7 +12,8 @@ breaks anything says so here, and the migration guide has a section for it.
 
 Not released yet. Guarded memory, TLS and SHA-256/HMAC-SHA256 moved out of the API module into
 [safe-buffers](https://github.com/descoped/safe-buffers), a library of their own that the API module requires. They
-work as before; their package, the JVM flag, their configuration keys and their exception changed. A breaking release: see
+work as before; their package, the JVM flag, their configuration keys and their exception changed. A breaking
+release: see
 [Migrating from 3.1](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-31-to-32).
 
 ### Changed
