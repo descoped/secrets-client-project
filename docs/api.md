@@ -103,7 +103,7 @@ Situation | Result
 ---|---
 The secret or the version does not exist | `SecretNotFoundException` (a `SecretManagerException`), with `secretName()` and `secretVersion()`
 Any other failure: I/O, permissions, a remote error | `SecretManagerException`
-Guarded memory or OpenSSL fails (from [safe-buffers](https://github.com/descoped/safe-buffers)) | `SafeBuffersException`
+Guarded memory or OpenSSL fails (from [safe-buffers](https://github.com/descoped/safe-buffers-project)) | `SafeBuffersException`
 The provider cannot write (a read-only provider) | `UnsupportedOperationException` from `addVersion`
 Any method after `close()`, except `close()` | `IllegalStateException`
 A `null` name or value | `NullPointerException`
@@ -138,9 +138,9 @@ That is why the client hands values over only as a `Secret`, in guarded memory (
 
 `SecretMemory` holds secret values off the Java heap, in memory the garbage collector never sees, moves or copies, and
 that is not in heap dumps. A `Secret` is one value in it. Both are in `io.descoped.safe`, from
-[safe-buffers](https://github.com/descoped/safe-buffers), which the API module requires transitively: an application
+[safe-buffers](https://github.com/descoped/safe-buffers-project), which the API module requires transitively: an application
 that requires the API module reads them, and gets the jar with the API's dependency. Its
-[usage](https://github.com/descoped/safe-buffers/blob/main/docs/usage.md) is the full reference; this section is what
+[usage](https://github.com/descoped/safe-buffers-project/blob/main/docs/usage.md) is the full reference; this section is what
 the secrets client needs from it.
 
 ```java

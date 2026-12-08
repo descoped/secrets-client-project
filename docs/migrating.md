@@ -8,7 +8,7 @@ order: 11
 
 ## Migrating from 3.1 to 3.2
 
-Guarded memory, TLS and SHA-256 moved into [safe-buffers](https://github.com/descoped/safe-buffers), which the API
+Guarded memory, TLS and SHA-256 moved into [safe-buffers](https://github.com/descoped/safe-buffers-project), which the API
 module requires transitively; the Maven coordinates of the secrets modules are unchanged, and safe-buffers comes with
 `secrets-client-api`. They behave as in 3.1; what changes is their package, the JVM flag, their configuration keys
 and their exception:

@@ -22,7 +22,7 @@ Maintainer documents (`RELEASING.md`, `SECURITY.md`) stay at the root, out of th
 
 Guarded memory, the OpenSSL binding, TLS (`io.descoped.safe.tls`), SHA-256/HMAC-SHA256 (`io.descoped.safe.crypto`)
 and the canary heap-dump harness (`safe-buffers-test-support`) are in
-[safe-buffers](https://github.com/descoped/safe-buffers) (`io.descoped.safe`, version in the root POM's
+[safe-buffers](https://github.com/descoped/safe-buffers-project) (`io.descoped.safe`, version in the root POM's
 `safe-buffers.version`), extracted from this repository for 3.2.0. Changes to them are made there, not here (ask the
 safe-buffers session); this repository makes no native call. safe-buffers takes no responsibility for its users
 (the owner's decision), so this repository takes it for its own: each release names in its `CHANGELOG.md` section

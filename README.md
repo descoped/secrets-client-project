@@ -7,7 +7,7 @@
 Secrets that never touch the Java heap. One API reads and writes secrets in Google Secret Manager, AWS Secrets
 Manager, files the platform mounts, or a local file. Values and the credentials that grant access to them are held in
 guarded native memory, sent over TLS through the system's OpenSSL, and wiped when you are done. The guarded memory,
-the TLS and the cryptography come from [safe-buffers](https://github.com/descoped/safe-buffers) (`io.descoped.safe`).
+the TLS and the cryptography come from [safe-buffers](https://github.com/descoped/safe-buffers-project) (`io.descoped.safe`).
 
 - **One API, any backend.** The provider is chosen by configuration; the same code runs on a laptop and in production.
 - **Off the heap.** Guarded pages, closed outside a callback, never swapped, and on Linux out of core dumps.
