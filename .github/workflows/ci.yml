@@ -2,14 +2,15 @@ name: CI
 
 # One job on the baseline JDK, the version in .java-version (also the POM's java.version): the build compiles with
 # `release` set to it, and it is the oldest runtime users have. Every run: build, tests and Javadoc of every module, and
-# the JPMS consumer smoke test. Pushes to master and release tags, and pull requests from this repository, add coverage
-# and the SonarCloud analysis (not gating; pull requests from forks get no token). CI publishes nothing to Maven
-# Central: releases are signed and uploaded by hand (see RELEASING.md). After a green build, a push to master, or a
-# run by hand on a branch, publishes SNAPSHOTs to maven.descoped.io (job snapshot), never a release.
+# the JPMS consumer smoke test. Pushes to master, and pull requests from this repository, add coverage and the
+# SonarCloud analysis (not gating; pull requests from forks get no token). CI publishes nothing to Maven Central: the
+# Release workflow does (release.yml, see RELEASING.md). After a green build, a push to master, or a run by hand on a
+# branch, publishes SNAPSHOTs to maven.descoped.io (job snapshot), never a release.
 on:
   push:
     branches: [master]
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    # Not on release tags: release:prepare built and tested the release, and its commits carry the release plugin's
+    # prefix that skips CI
     paths-ignore:
       - '**/*.md'
       - 'LICENSE'

@@ -99,8 +99,8 @@ live-aws: _jdk
 
 # ---------------------------------------------------------------- Release (only on the owner's word: RELEASING.md)
 
-# Step 1: build and test, commit the release, tag v<version>, commit <next>, push. Usage: just release-prepare 3.1.0 3.1.1-SNAPSHOT
-# MAVEN_SKIP_RC: ~/.mavenrc loads credentials only for -P secrets; skipping it makes sure prepare loads none.
+# MAVEN_SKIP_RC: no ~/.mavenrc, so prepare loads no credentials.
+# Step 1: build and test, commit the release, tag v<version>, commit <next>, push. Usage: just release-prepare 3.2.0 3.2.1-SNAPSHOT
 release-prepare version next: _jdk
     MAVEN_SKIP_RC=1 ./mvnw -B release:prepare -DreleaseVersion={{version}} -DdevelopmentVersion={{next}}
     MAVEN_SKIP_RC=1 ./mvnw -B -q release:clean
@@ -110,15 +110,13 @@ release-rollback: _jdk
     MAVEN_SKIP_RC=1 ./mvnw -B release:rollback
     MAVEN_SKIP_RC=1 ./mvnw -B -q release:clean
 
-# Step 2: sign the tag's build and upload it to the Central Portal, from a clone of the tag; published only by Publish in the Portal.
-# Extra Maven arguments after the version, e.g. -DskipTests for a second try. The log is kept only when it fails.
-release-deploy version *args: _jdk
-    dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT; log="$dir/release-deploy.log"; \
-    git -c advice.detachedHead=false clone --quiet --branch v{{version}} . "$dir/secrets-client-project-v{{version}}"; \
-    status=0; (cd "$dir/secrets-client-project-v{{version}}" && ./mvnw -B -P central,sign,secrets deploy {{args}}) > "$log" 2>&1 || status=$?; \
-    grep -E "BUILD|deploymentId|validated|FAILED" "$log" || true; \
-    if [ "$status" -ne 0 ]; then mkdir -p {{logs}}; cp "$log" {{logs}}/; echo "The full log: {{logs}}/release-deploy.log"; fi; \
-    exit "$status"
+# Step 2: the Release workflow signs the tag's build and uploads it to the Central Portal, which publishes it; follows the run
+release-central version:
+    just _release-run {{version}} central
+
+# The Release workflow's dry run: builds and signs master's bundle at <version>, uploads nothing; follows the run
+release-dry-run version:
+    just _release-run {{version}} central --ref master -f dry_run=true
 
 # Whether a version is on Maven Central (repo1) yet; with minutes, waits up to that long. Usage: just central 3.1.0 [45]
 central version minutes="0":
@@ -132,16 +130,21 @@ central version minutes="0":
         sleep 30; \
     done
 
-# Step 4: the GitHub release from CHANGELOG.md's section, once the version is on Central; waits for this run, not an older one
+# Step 3: the GitHub release from CHANGELOG.md's section, once the version is on Central; follows the run
 release-github version:
+    just _release-run {{version}} github-release
+    gh release view v{{version}} --json url -q .url
+
+# Runs a step of the Release workflow and follows that run, not an older one
+_release-run version step *args:
     before=$(gh run list --workflow release.yml --event workflow_dispatch -L 1 --json databaseId -q '.[0].databaseId // ""'); \
-    gh workflow run release.yml -f version={{version}}; \
+    gh workflow run release.yml -f version={{version}} -f step={{step}} {{args}}; \
     for i in $(seq 1 30); do \
         run=$(gh run list --workflow release.yml --event workflow_dispatch -L 1 --json databaseId -q '.[0].databaseId // ""'); \
         [ -n "$run" ] && [ "$run" != "$before" ] && break; run=""; sleep 2; \
     done; \
     [ -n "$run" ] || { echo "The Release run did not start within a minute"; exit 1; }; \
-    gh run watch "$run" --exit-status --interval 10 > /dev/null && gh release view v{{version}} --json url -q .url
+    gh run watch "$run" --exit-status --interval 10
 
 # ---------------------------------------------------------------- Pull requests (read only)
 

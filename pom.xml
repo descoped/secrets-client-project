@@ -95,10 +95,10 @@
 
     <profiles>
         <!-- Releases to Maven Central only: the enforcer stops a SNAPSHOT at validate, then
-             central-publishing-maven-plugin uploads the bundle to the Portal and waits until it is validated. Nothing
-             is public until Ove presses Publish in the Portal. The defaults publishingServerId `central` (the server
-             in ~/.m2/settings.xml) and waitUntil validated are not written here. secrets-coverage sets
-             skipPublishing, which keeps it out of the bundle.
+             central-publishing-maven-plugin uploads the bundle to the Portal, which validates and publishes it, and
+             waits until it is validated. The Release workflow deploys with it (.github/workflows/release.yml); the
+             defaults publishingServerId `central` (the server in the workflow's settings.xml) and waitUntil validated
+             are not written here. secrets-coverage sets skipPublishing, which keeps it out of the bundle.
              The steps: RELEASING.md. -->
         <profile>
             <id>central</id>
@@ -159,9 +159,12 @@
                             <!-- MD5 and SHA-1 only, the checksums Central requires: the default (all) adds SHA-256
                                  and SHA-512, two more files per artifact on the namespace's monthly file count. -->
                             <checksums>required</checksums>
-                            <!-- false is the default, written on purpose: a release is published only when Ove
-                                 presses Publish in the Portal, and no plugin update may change that unnoticed. -->
-                            <autoPublish>false</autoPublish>
+                            <!-- The Portal publishes the deployment by itself once it is validated: a release is
+                                 started on Ove's word, with nothing to press. The deploy waits only until the Portal
+                                 has validated it (the default waitUntil), so a rejected bundle fails the Release
+                                 workflow, but no runner waits the 10 to 60 minutes Central takes to publish; the
+                                 GitHub release is the workflow's second step. -->
+                            <autoPublish>true</autoPublish>
                         </configuration>
                     </plugin>
                 </plugins>
@@ -337,6 +340,9 @@
                         <!-- v3.1.0 is the first v tag; 3.0.0 and the modules' older tags stay. -->
                         <tagNameFormat>v@{project.version}</tagNameFormat>
                         <autoVersionSubmodules>true</autoVersionSubmodules>
+                        <!-- release:prepare builds and tests the release; that is its one test run. [skip ci] keeps
+                             GitHub from starting the workflows again for its two commits. -->
+                        <scmCommentPrefix>[maven-release-plugin] [skip ci]</scmCommentPrefix>
                     </configuration>
                 </plugin>
             </plugins>
