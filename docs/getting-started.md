@@ -47,8 +47,10 @@ which come through the API module: [service-provider-api](https://github.com/des
 
 ### safe-buffers, and other libraries that use it
 
-safe-buffers is a library of its own, released on its own and owned by no one user; what it promises is in its own
-documentation. What the secrets client takes responsibility for, and what it leaves to the application:
+safe-buffers is a library of its own, released on its own; what it guarantees, and what an application must do
+itself, is in its [compatibility](https://github.com/descoped/safe-buffers-project/blob/main/docs/compatibility.md)
+page: semantic versioning from 0.1.0, so while it is 0.x a breaking change raises the minor version. What the secrets
+client takes responsibility for, and what it leaves to the application:
 
 - **One safe-buffers version per release.** Each secrets-client release is built and tested against one
   safe-buffers version, named in its [CHANGELOG](https://github.com/descoped/secrets-client-project/blob/master/CHANGELOG.md)
