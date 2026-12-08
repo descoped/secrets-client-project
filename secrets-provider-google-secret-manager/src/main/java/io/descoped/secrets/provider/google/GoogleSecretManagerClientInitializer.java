@@ -188,19 +188,20 @@ public final class GoogleSecretManagerClientInitializer implements SecretManager
     }
 
     /** The client on {@code memory}; the memory and the token source are closed if the client cannot be created. */
+    // java:S2095: the token source is the returned client's, which closes it; it is closed here only on failure.
+    @SuppressWarnings("java:S2095")
     private static GoogleSecretManagerClient client(SecretMemory memory,
                                                     Function<SecretMemory, AccessTokens.Source> source,
                                                     Http.Target api, String projectId, List<String> locations,
                                                     Http.Timeouts timeouts, TlsContext tls) {
+        AccessTokens tokens = null;
         try {
-            AccessTokens tokens = new AccessTokens(source.apply(memory));
-            try {
-                return new GoogleSecretManagerClient(api, projectId, locations, timeouts, memory, tokens, tls);
-            } catch (RuntimeException e) {
-                tokens.close();
-                throw e;
-            }
+            tokens = new AccessTokens(source.apply(memory));
+            return new GoogleSecretManagerClient(api, projectId, locations, timeouts, memory, tokens, tls);
         } catch (RuntimeException e) {
+            if (tokens != null) {
+                tokens.close();
+            }
             memory.close();
             throw e;
         }
