@@ -18,6 +18,8 @@ release: see
 
 ### Changed
 
+- Built and tested on safe-buffers 0.1.0. Pin that version if another library in your application uses safe-buffers
+  too ([safe-buffers, and other libraries that use it](https://github.com/descoped/secrets-client-project/blob/master/docs/getting-started.md#safe-buffers-and-other-libraries-that-use-it)).
 - `Secret` and `SecretMemory` are `io.descoped.safe.Secret` and `io.descoped.safe.SecretMemory`, from
   `io.descoped.safe:safe-buffers`. The API module requires it transitively, so an application that requires
   `io.descoped.secrets.api` reads them and gets the jar with the API.

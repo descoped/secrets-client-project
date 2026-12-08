@@ -22,7 +22,7 @@ Java 25 | the library is compiled for Java 25 | a Java 25 JRE in the image
 Native access | guarded memory calls the C library; without it, `create` refuses | `java --enable-native-access=io.descoped.safe` on the module path, `--enable-native-access=ALL-UNNAMED` on the class path
 Linux or macOS, x86_64 or aarch64 | guarded memory refuses elsewhere | any Linux base image
 OpenSSL 3 | TLS for both network providers, and SigV4 signing for AWS | Debian and Ubuntu: `libssl3` (`libssl3t64` on Ubuntu 24.04); macOS: `brew install openssl@3`
-A locked-memory limit that fits the secrets | values are locked with `mlock`; a limit too low fails with "Cannot lock" | `ulimit -l`, `docker run --ulimit memlock=...`, an ECS task's `ulimits`
+A locked-memory limit that fits the secrets | values are locked with `mlock`; a limit too low fails with "Cannot lock". The limit is the process's, shared with every other library on safe-buffers ([details](getting-started.md#safe-buffers-and-other-libraries-that-use-it)) | `ulimit -l`, `docker run --ulimit memlock=...`, an ECS task's `ulimits`
 A seccomp profile that allows the memory calls | if the platform filters system calls | [the list](security.md#what-the-platform-must-provide)
 
 The file-based providers, `safe-configuration` and `mounted`, do not load OpenSSL. The Google provider loads it
