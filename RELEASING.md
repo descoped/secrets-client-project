@@ -43,13 +43,12 @@ older tags carry their module's name (`secrets-client-api/2.0.3`); those tags st
   from the last version, and the main fixes in a line each.
 - The root POM's `safe-buffers.version` is a release on Maven Central (the `central` profile refuses a SNAPSHOT) and
   is the safe-buffers version that section names as built and tested on.
-- The repository's environment `release`, limited to deployments from master, holds the secrets the `Release`
-  workflow's Central job uses, and only that job gets them: `GPG_SIGNING_KEY` and `GPG_PASSPHRASE`
+- The organization secrets the `Release` workflow uses reach this repository; they go only to the repositories that
+  release, which only the owner can push to: `GPG_SIGNING_KEY` and `GPG_PASSPHRASE`
   (a signing subkey of the owner's key, whose public key with the subkey and the owner's user ID, the email verified
   there, is on `keys.openpgp.org`, fingerprint `91AC8EF67A3C2615B47B68C7D25CC8C8B6DAF1D4`, which `release.yml`'s dry
   run names too: change both when the key changes), `CENTRAL_TOKEN_USER` and `CENTRAL_TOKEN_PASSWORD` (the Central
-  Portal token). They are not organization secrets for this repository: those can't be limited to an environment, so
-  any branch's workflow could read them. The workflow runs only from master. A
+  Portal token). The workflow runs only from master, and releases only a tag in master's history. A
   dry run checks them without uploading: `just release-dry-run <version>` (`gh workflow run release.yml --ref master
   -f version=<version> -f dry_run=true`); it reports 88 files, 22 signatures and `Good signature`.
 - The Portal's Usage Center (Publishing Settings) has room this month: a release costs 7 of the namespace's
