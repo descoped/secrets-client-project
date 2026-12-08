@@ -23,7 +23,7 @@ A release is these things, in this order:
 1. **Maven Central**: seven artifacts, with sources, Javadoc and GPG signatures: the parent `secrets-client-project`,
    the BOM `secrets-client-bom`, `secrets-client-api`, and the providers `secrets-provider-safe-configuration`,
    `secrets-provider-google-secret-manager`, `secrets-provider-mounted` and `secrets-provider-aws-secrets-manager`.
-   `secrets-test-support` and `secrets-coverage` are never published (`skipPublishing`). All modules share one
+   `secrets-coverage` is never published (`skipPublishing`). All modules share one
    version. Signed and uploaded from the owner's machine; CI never publishes to Central.
 2. **The GitHub release** for the tag `v<version>`, for example `v3.1.0`, with the version's section of
    `CHANGELOG.md` as its notes. The `Release` workflow publishes it once the version is on Central.

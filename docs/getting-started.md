@@ -41,8 +41,9 @@ the providers you use at runtime. These pages describe 3.1, on Maven Central; 3.
 Gradle: `implementation(platform("io.descoped.secrets:secrets-client-bom:3.1.0"))`, then the modules
 without a version.
 
-The BOM manages the secrets modules only. The modules have no third-party dependency but
-[service-provider-api](https://github.com/descoped/service-provider-api), which comes through the API module.
+The BOM manages the secrets modules only. The modules have no third-party dependency. They have two Descoped ones,
+which come through the API module: [service-provider-api](https://github.com/descoped/service-provider-api), and
+[safe-buffers](https://github.com/descoped/safe-buffers) (guarded memory, TLS and SHA-256 through OpenSSL).
 
 Releases are on Maven Central. **No SNAPSHOT goes to Maven Central.** SNAPSHOTs of `master`, and of a branch when
 run by hand (`X.Y.Z-<branch>-SNAPSHOT`), are published by CI to `https://maven.descoped.io/` after a green build;
@@ -102,7 +103,7 @@ try (SecretManagerClient client = SecretManagerClient.create(configuration);
 ```
 
 `read` keeps the value in guarded native memory, which needs native access: start the JVM with
-`--enable-native-access=io.descoped.secrets.api` (`--enable-native-access=ALL-UNNAMED` on the class path). Without
+`--enable-native-access=io.descoped.safe` (`--enable-native-access=ALL-UNNAMED` on the class path). Without
 it, no provider starts. See [guarded memory](api.md#guarded-memory-secretmemory-and-secret).
 The Google and AWS providers also need OpenSSL 3, for TLS and AWS's request signing: `libssl.so.3` on Linux (the
 `libssl3` package on Debian and Ubuntu), `brew install openssl@3` on macOS (only Homebrew's locations are searched

@@ -1,13 +1,15 @@
 package io.descoped.secrets.provider.aws;
 
+import io.descoped.safe.SecretMemory;
+import io.descoped.safe.tls.TlsContext;
 import io.descoped.secrets.api.SecretManagerClient;
 import io.descoped.secrets.api.SecretManagerClientInitializer;
-import io.descoped.secrets.api.SecretMemory;
+import io.descoped.secrets.api.SecretManagerException;
 import io.descoped.secrets.api.http.Http;
-import io.descoped.secrets.api.tls.TlsContext;
 import io.descoped.service.provider.api.ProviderName;
 
 import java.net.URI;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
@@ -25,7 +27,7 @@ import java.util.regex.Pattern;
  * the secret access key and the session token are kept in guarded memory ({@link SecretMemory}) from the network or
  * the file to the caller: requests are built and signed there (HMAC-SHA256 and SHA-256 through OpenSSL), and
  * responses read and parsed there. TLS goes through the system's OpenSSL 3, as for the Google provider. This needs
- * native access ({@code --enable-native-access=io.descoped.secrets.api}).
+ * native access ({@code --enable-native-access=io.descoped.safe}).
  *
  * <table>
  *     <caption>Configuration</caption>
@@ -58,8 +60,8 @@ import java.util.regex.Pattern;
  *     <tr><td>{@value #REQUEST_TIMEOUT_KEY}</td><td>ISO-8601 duration, default {@code PT30S}</td></tr>
  *     <tr><td>{@value #CA_FILE_KEY}</td><td>a PEM file of the only certificates to trust, such as a private CA;
  *     the system's trusted certificates when absent</td></tr>
- *     <tr><td>{@value io.descoped.secrets.api.SecretMemory#GUARD_KEY},
- *     {@value io.descoped.secrets.api.SecretMemory#LOCK_KEY}</td><td>the guarded memory, see
+ *     <tr><td>{@value io.descoped.safe.SecretMemory#GUARD_KEY},
+ *     {@value io.descoped.safe.SecretMemory#LOCK_KEY}</td><td>the guarded memory, see
  *     {@link SecretMemory}</td></tr>
  * </table>
  *
@@ -186,6 +188,10 @@ public final class AwsSecretsManagerClientInitializer implements SecretManagerCl
     private static TlsContext tlsContext(Map<String, String> configuration) {
         String caFile = configuration.get(CA_FILE_KEY);
         Path path = caFile == null ? null : Path.of(caFile);
+        // The CA file is configuration, so a missing one is the provider's error; OpenSSL's own stay safe-buffers'.
+        if (path != null && !(Files.isRegularFile(path) && Files.isReadable(path))) {
+            throw new SecretManagerException("Cannot read the CA file " + path);
+        }
         return TlsContext.create(path);
     }
 

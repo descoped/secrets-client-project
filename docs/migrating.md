@@ -1,10 +1,27 @@
 ---
 title: Migrating
-description: Move to 3.1 from 3.0, from 2.x, or from the 0.x versions of the secrets client.
+description: Move to 3.2 from 3.1, to 3.1 from 3.0, from 2.x, or from the 0.x versions of the secrets client.
 order: 11
 ---
 
 # Migrating
+
+## Migrating from 3.1 to 3.2
+
+Guarded memory, TLS and SHA-256 moved into [safe-buffers](https://github.com/descoped/safe-buffers), which the API
+module requires transitively; the Maven coordinates of the secrets modules are unchanged, and safe-buffers comes with
+`secrets-client-api`. They behave as in 3.1; three things change:
+
+3.1 | 3.2
+---|---
+`import io.descoped.secrets.api.Secret;` and `...SecretMemory;` | `import io.descoped.safe.Secret;` and `import io.descoped.safe.SecretMemory;`. A module that `requires io.descoped.secrets.api` reads `io.descoped.safe` without naming it
+`--enable-native-access=io.descoped.secrets.api` | `--enable-native-access=io.descoped.safe` on the module path; `ALL-UNNAMED` on the class path as before
+`catch (SecretManagerException e)` for no native access, memory that cannot be locked, OpenSSL missing, or invalid UTF-8 in `withChars` | `catch (SafeBuffersException e)` (`io.descoped.safe`); every other failure is still a `SecretManagerException`
+`SecretMemory.GUARD_KEY`, `SecretMemory.LOCK_KEY` (`secrets.memory.guard`, `secrets.memory.lock`) | the same keys, on `io.descoped.safe.SecretMemory`
+Tests on `io.descoped.secrets:secrets-test-support` (never published) | `io.descoped.safe:safe-buffers-test-support` in test scope; `HeapCanary` and `HeapDump` are in `io.descoped.safe.test.support`
+
+A provider of your own changes its imports the same way ([Writing a provider](writing-a-provider.md)), and uses
+`io.descoped.safe.tls` and `io.descoped.safe.crypto` if it needs TLS or SHA-256: they are public now.
 
 ## Migrating from 3.0 to 3.1
 

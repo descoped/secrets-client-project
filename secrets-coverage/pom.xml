@@ -14,7 +14,7 @@
 
     <name>Secrets Coverage</name>
     <description>One JaCoCo report over every module, so that code in the API module that the providers' tests run
-        (TLS, HTTP) counts as covered. Never published.</description>
+        (HTTP) counts as covered. Never published.</description>
 
     <properties>
         <maven.deploy.skip>true</maven.deploy.skip>
@@ -45,11 +45,6 @@
         <dependency>
             <groupId>io.descoped.secrets</groupId>
             <artifactId>secrets-provider-aws-secrets-manager</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.descoped.secrets</groupId>
-            <artifactId>secrets-test-support</artifactId>
             <version>${project.version}</version>
         </dependency>
     </dependencies>
