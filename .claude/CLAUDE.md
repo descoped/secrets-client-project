@@ -14,11 +14,17 @@ Maintainer documents (`RELEASING.md`, `SECURITY.md`) stay at the root, out of th
 |---|---|---|
 | `secrets-client-project` (root) | n/a | parent and aggregator |
 | `secrets-client-bom` | n/a | BOM of the modules below |
-| `secrets-client-api` | `io.descoped.secrets.api` | `SecretManagerClient`, `SecretManagerClientInitializer` (the provider service, on `io.descoped.spi:service-provider-api`), guarded memory, and for the network providers TLS through OpenSSL (`io.descoped.secrets.api.tls`), HTTP/1.1, JSON and Base64 on guarded memory (`io.descoped.secrets.api.http`) and SHA-256/HMAC-SHA256 through libcrypto for request signing (`io.descoped.secrets.api.crypto`), all qualified exports; the OpenSSL binding itself is in the unexported `internal` package |
+| `secrets-client-api` | `io.descoped.secrets.api` | `SecretManagerClient`, `SecretManagerClientInitializer` (the provider service, on `io.descoped.spi:service-provider-api`), and for the network providers HTTP/1.1, JSON and Base64 on guarded memory (`io.descoped.secrets.api.http`, a qualified export); `requires transitive io.descoped.safe` (safe-buffers: `Secret`, `SecretMemory`, TLS, SHA-256) |
 | `secrets-provider-safe-configuration` | `io.descoped.secrets.provider.safe` | local `key=value` file, for development and tests; read, parsed, held and written in guarded memory |
-| `secrets-provider-google-secret-manager` | `io.descoped.secrets.provider.google` | Google Secret Manager REST API on guarded memory, through the API module's HTTP and TLS; tokens from an `authorized_user` file or the metadata server; no dependency but the API |
+| `secrets-provider-google-secret-manager` | `io.descoped.secrets.provider.google` | Google Secret Manager REST API on guarded memory, through the API module's HTTP and safe-buffers' TLS; tokens from an `authorized_user` file or the metadata server; no dependency but the API |
 | `secrets-provider-mounted` | `io.descoped.secrets.provider.mounted` | read-only: secrets the platform mounts as files (Cloud Run, Kubernetes, Secrets Store CSI), read into guarded memory on every read; no network, no credential |
-| `secrets-provider-aws-secrets-manager` | `io.descoped.secrets.provider.aws` | AWS Secrets Manager JSON API on guarded memory, signed with SigV4 (HMAC/SHA-256 through `io.descoped.secrets.api.crypto`), through the API module's HTTP and TLS; credentials from the shared credentials file; no dependency but the API |
+| `secrets-provider-aws-secrets-manager` | `io.descoped.secrets.provider.aws` | AWS Secrets Manager JSON API on guarded memory, signed with SigV4 (HMAC/SHA-256 through `io.descoped.safe.crypto`), through the API module's HTTP and safe-buffers' TLS; credentials from the shared credentials file; no dependency but the API |
+
+Guarded memory, the OpenSSL binding, TLS (`io.descoped.safe.tls`), SHA-256/HMAC-SHA256 (`io.descoped.safe.crypto`)
+and the canary heap-dump harness (`safe-buffers-test-support`) are in
+[safe-buffers](https://github.com/descoped/safe-buffers) (`io.descoped.safe`, version in the root POM's
+`safe-buffers.version`), extracted from this repository for 3.2.0. Changes to them are made there, not here; this
+repository makes no native call.
 
 Until 2026-11 every module was a repository of its own; their histories were imported here with `git filter-repo`
 (old tags prefixed with the module name, e.g. `secrets-client-api/2.0.3`). 3.0.0 (2026-11-17) is the first release
@@ -46,11 +52,11 @@ decision, 2026-12-03). So a release that breaks anything says so in its `CHANGEL
   access to secrets (access and refresh tokens), only in guarded native memory (FFM, `java.lang.foreign`): never in a
   heap array, a `String` or a heap `ByteBuffer`, except the hand-over copy a caller asks for, wiped when its callback
   returns. No runtime dependency that holds them on the heap. A canary heap-dump test proves each read and write path.
-  Network providers do TLS through the system's OpenSSL 3 (`io.descoped.secrets.api.tls`, FFM, exported only to the
-  provider modules), never the JDK's `SSLEngine`, which copies plaintext through heap arrays; the TLS canary test
-  proves it.
+  Network providers do TLS through the system's OpenSSL 3 (safe-buffers' `io.descoped.safe.tls`), never the JDK's
+  `SSLEngine`, which copies plaintext through heap arrays; the providers' canary tests over TLS prove it.
 - **One contract for every provider.** A missing secret, a closed client and a write the provider cannot do are
-  reported the same way by every provider.
+  reported the same way by every provider. Failures of guarded memory and OpenSSL are safe-buffers'
+  `SafeBuffersException` everywhere; configuration the provider reads (a CA file, say) is a `SecretManagerException`.
 - **Always the latest stable version** of every library, plugin and action. Pre-releases only on request. Old and
   outdated code and configuration is removed, not carried along.
 - **Publishing.** Releases only by the owner, or on his explicit word, to Maven Central, with `CHANGELOG.md`'s
@@ -65,15 +71,13 @@ decision, 2026-12-03). So a release that breaks anything says so in its `CHANGEL
 ## Testing
 
 - JUnit 6. Tests must not touch fixed paths such as `/tmp/...`; use `@TempDir`.
-- Guarded memory (`SecretMemory`, native code in the unexported package `io.descoped.secrets.api.internal`): surefire
-  runs with `--enable-native-access=io.descoped.secrets.api` (root POM). What can fault, such as reading a guard page
-  or a page outside a callback, is tested in a child JVM (`GuardPageTest` runs `GuardProbe`), never in the test JVM.
+- Guarded memory is safe-buffers' (`io.descoped.safe`), the only module that makes restricted calls: surefire runs
+  with `--enable-native-access=io.descoped.safe` (root POM). Its own tests (guard pages, the memory, TLS, SHA-256)
+  are in safe-buffers.
 - **The canary gate.** Every path that reads or writes a secret (a provider's read, `addVersion`, token handling) has
-  a `HeapCanary` test (`secrets-test-support`): a child JVM reads a random canary only through that path, uses it,
-  and dumps its heap; the dump must hold no copy of the canary in any encoding (`assertClean`). A path is not done
-  until its canary test passes. The harness proves itself in its own tests (guarded memory is clean, a leak in each
-  encoding is found). `secrets-test-support` is never published (`maven.deploy.skip`, `skipPublishing`) and is not in
-  the BOM.
+  a `HeapCanary` test (`io.descoped.safe:safe-buffers-test-support`, test scope): a child JVM reads a random canary
+  only through that path, uses it, and dumps its heap; the dump must hold no copy of the canary in any encoding
+  (`assertClean`). A path is not done until its canary test passes. The harness proves itself in safe-buffers' tests.
 - The Google Secret Manager tests run against `FakeGoogle`, a local server (http, or https with keytool-made
   certificates in `GoogleSecretManagerTlsTest`) that also serves the OAuth refresh-token grant and the metadata
   server's token. `GoogleSecretManagerLiveTest` calls Google only when `SECRETS_GOOGLE_TEST_PROJECT`

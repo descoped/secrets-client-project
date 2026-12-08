@@ -164,7 +164,7 @@ current version are in [Getting started](/docs/getting-started/).
 
 <!-- label: The JVM -->
 ```sh
-java --enable-native-access=io.descoped.secrets.api -m my.app/my.app.Main
+java --enable-native-access=io.descoped.safe -m my.app/my.app.Main
 ```
 
 ## Read your first secret

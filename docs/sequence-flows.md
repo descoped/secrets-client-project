@@ -97,7 +97,7 @@ sequenceDiagram
 
 - `withSegment` skips the decoding and the array. The segment belongs to an arena that closes when the callback
   returns, and only the calling thread may use it, so it cannot be kept.
-- `withChars` decodes strict UTF-8 itself. Invalid UTF-8 is a `SecretManagerException`, and the action never runs.
+- `withChars` decodes strict UTF-8 itself. Invalid UTF-8 is a `SafeBuffersException`, and the action never runs.
 - `withBytes` copies the bytes into an array, and zeros it afterwards.
 - A callback holds the secret's read lock, so a `close()` from another thread waits until it returns.
 

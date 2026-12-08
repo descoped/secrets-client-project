@@ -5,11 +5,6 @@
 open module io.descoped.secrets.api.test {
     requires io.descoped.secrets.api;
     requires org.junit.jupiter.api;
-    requires org.junit.jupiter.params;
-    requires java.logging;
-    requires java.management;
-    // ExtendedOpenOption.DIRECT, for SecretMemoryReadTest's direct I/O.
-    requires jdk.unsupported;
 
     provides io.descoped.secrets.api.SecretManagerClientInitializer with
             io.descoped.secrets.api.test.MemoryClientInitializer;

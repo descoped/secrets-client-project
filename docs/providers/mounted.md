@@ -21,8 +21,8 @@ never on the Java heap unless the caller makes a heap copy (`withBytes`, `withCh
 - Maven: `io.descoped.secrets:secrets-provider-mounted`, scope `runtime`
 - Provider name: `mounted`
 - JPMS module: `io.descoped.secrets.provider.mounted`; only the initializer is public
-- Depends on: [secrets-client-api](../api.md) only
-- Needs native access: `--enable-native-access=io.descoped.secrets.api` (`ALL-UNNAMED` on the class path)
+- Depends on: [secrets-client-api](../api.md) only (and, through it, safe-buffers)
+- Needs native access: `--enable-native-access=io.descoped.safe` (`ALL-UNNAMED` on the class path)
 
 ## Configuration
 

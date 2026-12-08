@@ -15,11 +15,11 @@ import java.util.Set;
  * secrets: the platform fetches them.
  *
  * <p>Each read opens the file and reads it with a {@link java.nio.channels.FileChannel} straight into guarded memory
- * ({@link io.descoped.secrets.api.SecretMemory}): the value is never on the Java heap unless the caller asks for a
+ * ({@link io.descoped.safe.SecretMemory}): the value is never on the Java heap unless the caller asks for a
  * heap copy. A value is the file's bytes exactly, a trailing line break included. Files are read on every
  * {@code read}, never cached, so a value the platform rotates in place (Kubernetes) is seen at the next read. This
- * needs native access ({@code --enable-native-access=io.descoped.secrets.api}); without it, creating the client fails
- * unless {@value io.descoped.secrets.api.SecretMemory#GUARD_KEY} is {@code off}.
+ * needs native access ({@code --enable-native-access=io.descoped.safe}); without it, creating the client fails
+ * unless {@value io.descoped.safe.SecretMemory#GUARD_KEY} is {@code off}.
  *
  * <table>
  *     <caption>Configuration</caption>
@@ -27,9 +27,9 @@ import java.util.Set;
  *     <tr><td>{@code secrets.provider}</td><td>{@code mounted}</td></tr>
  *     <tr><td>{@value #DIRECTORY_KEY}</td><td>the directory the secrets are mounted under (required); it must
  *     exist when the client is created</td></tr>
- *     <tr><td>{@value io.descoped.secrets.api.SecretMemory#GUARD_KEY},
- *     {@value io.descoped.secrets.api.SecretMemory#LOCK_KEY}</td><td>the guarded memory, see
- *     {@link io.descoped.secrets.api.SecretMemory}</td></tr>
+ *     <tr><td>{@value io.descoped.safe.SecretMemory#GUARD_KEY},
+ *     {@value io.descoped.safe.SecretMemory#LOCK_KEY}</td><td>the guarded memory, see
+ *     {@link io.descoped.safe.SecretMemory}</td></tr>
  * </table>
  *
  * <h2>Names</h2>

@@ -1,6 +1,7 @@
 /**
  * The secrets client API: {@link io.descoped.secrets.api.SecretManagerClient}, secret values as
- * {@link io.descoped.secrets.api.Secret} in {@link io.descoped.secrets.api.SecretMemory}, and the provider service.
+ * {@link io.descoped.safe.Secret} in {@link io.descoped.safe.SecretMemory} (from safe-buffers), and the provider
+ * service.
  *
  * <p>Nothing in this package is {@code null} unless marked {@code @Nullable}; Kotlin sees non-null types.
  */

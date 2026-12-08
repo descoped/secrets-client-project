@@ -14,8 +14,8 @@ caller. No gRPC, no Google Cloud client library, no google-auth, no Jackson.
 - Maven: `io.descoped.secrets:secrets-provider-google-secret-manager`, scope `runtime`
 - Provider name: `google-secret-manager`
 - JPMS module: `io.descoped.secrets.provider.google`; only the initializer is public
-- Depends on: [secrets-client-api](../api.md) only
-- Needs native access: `--enable-native-access=io.descoped.secrets.api` (`ALL-UNNAMED` on the class path)
+- Depends on: [secrets-client-api](../api.md) only (and, through it, safe-buffers)
+- Needs native access: `--enable-native-access=io.descoped.safe` (`ALL-UNNAMED` on the class path)
 
 ## Configuration
 

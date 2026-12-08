@@ -321,6 +321,17 @@ class AwsSecretsManagerClientTest {
         }
     }
 
+    @Test
+    void aMissingCaFileIsReportedWhenTheClientIsCreated() throws IOException {
+        Map<String, String> configuration = configuration();
+        // https, so that the client sets up TLS; nothing is sent.
+        configuration.put("secrets.endpoint", "https://127.0.0.1:1");
+        configuration.put("secrets.tls.ca-file", dir.resolve("missing.pem").toString());
+        SecretManagerException e = assertThrows(SecretManagerException.class,
+                () -> SecretManagerClient.create(configuration));
+        assertTrue(e.getMessage().contains("missing.pem"), e.getMessage());
+    }
+
     private static Throwable rootOf(Throwable e) {
         Throwable t = e;
         while (t.getCause() != null && !(t instanceof IllegalArgumentException)) {

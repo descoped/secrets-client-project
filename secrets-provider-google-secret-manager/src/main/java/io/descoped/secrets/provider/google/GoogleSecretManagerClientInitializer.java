@@ -1,11 +1,11 @@
 package io.descoped.secrets.provider.google;
 
+import io.descoped.safe.SecretMemory;
+import io.descoped.safe.tls.TlsContext;
 import io.descoped.secrets.api.http.Http;
 import io.descoped.secrets.api.SecretManagerClient;
 import io.descoped.secrets.api.SecretManagerClientInitializer;
 import io.descoped.secrets.api.SecretManagerException;
-import io.descoped.secrets.api.SecretMemory;
-import io.descoped.secrets.api.tls.TlsContext;
 import io.descoped.service.provider.api.ProviderName;
 
 import java.io.IOException;
@@ -25,9 +25,9 @@ import java.util.regex.Pattern;
 /**
  * The provider {@code google-secret-manager}: <a href="https://cloud.google.com/secret-manager">Google Secret
  * Manager</a> through its REST API, with no dependency but the API module. Values, the access token and the refresh
- * token are kept in guarded memory ({@link io.descoped.secrets.api.SecretMemory}) from the network or the file to the
+ * token are kept in guarded memory ({@link io.descoped.safe.SecretMemory}) from the network or the file to the
  * caller: the provider's own HTTP client builds each request there and reads each response there. This needs native
- * access ({@code --enable-native-access=io.descoped.secrets.api}).
+ * access ({@code --enable-native-access=io.descoped.safe}).
  *
  * <table>
  *     <caption>Configuration</caption>
@@ -56,9 +56,9 @@ import java.util.regex.Pattern;
  *     <tr><td>{@value #REQUEST_TIMEOUT_KEY}</td><td>ISO-8601 duration, default {@code PT30S}</td></tr>
  *     <tr><td>{@value #CA_FILE_KEY}</td><td>a PEM file of the only certificates to trust, such as a private CA;
  *     the system's trusted certificates (OpenSSL's default locations) when absent</td></tr>
- *     <tr><td>{@value io.descoped.secrets.api.SecretMemory#GUARD_KEY},
- *     {@value io.descoped.secrets.api.SecretMemory#LOCK_KEY}</td><td>the guarded memory, see
- *     {@link io.descoped.secrets.api.SecretMemory}</td></tr>
+ *     <tr><td>{@value io.descoped.safe.SecretMemory#GUARD_KEY},
+ *     {@value io.descoped.safe.SecretMemory#LOCK_KEY}</td><td>the guarded memory, see
+ *     {@link io.descoped.safe.SecretMemory}</td></tr>
  * </table>
  *
  * <p>The access token is fetched on first use and replaced when it has less than three minutes left. TLS goes
@@ -216,6 +216,10 @@ public final class GoogleSecretManagerClientInitializer implements SecretManager
 
     private static TlsContext tlsContext(String caFile) {
         Path path = caFile == null ? null : Path.of(caFile);
+        // The CA file is configuration, so a missing one is the provider's error; OpenSSL's own stay safe-buffers'.
+        if (path != null && !Files.isReadable(path)) {
+            throw new SecretManagerException("Cannot read the CA file " + path);
+        }
         return TlsContext.create(path);
     }
 

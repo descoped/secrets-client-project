@@ -75,7 +75,7 @@ temporary credentials are fetched again before they expire.
 
 ## What the platform must provide
 
-- **Native access.** Start the JVM with `--enable-native-access=io.descoped.secrets.api`
+- **Native access.** Start the JVM with `--enable-native-access=io.descoped.safe`
   (`--enable-native-access=ALL-UNNAMED` on the class path). Without it, a client refuses to start rather than run
   unguarded. The JPMS smoke test checks this on the module path and the class path.
 - **Linux or macOS, on x86_64 or aarch64.** Elsewhere, including Windows, a client refuses to start.
@@ -108,7 +108,9 @@ with it, over http and TLS), checksums it in place to show it really read it, cl
 heap, unreachable objects included. The test fails if the dump holds a copy of the canary in ASCII or UTF-8, UTF-16
 (either byte order), hex (lower or upper case), Base64 or Base64url (at each of its three alignments). Each encoded
 form is searched for three 24-byte windows of it, at its start, middle and end, so a copy of most of the canary is
-found as well as a whole one. The harness proves itself too: a canary kept on the heap is found in each encoding.
+found as well as a whole one. The harness is safe-buffers' (`safe-buffers-test-support`), which proves itself in its
+own tests: a canary kept on the heap is found in each encoding. safe-buffers also has canary tests for guarded memory,
+SHA-256, HMAC-SHA256 and TLS on their own.
 The AWS credential chain is tested through its container endpoint; the shared credentials file and IMDS are tested
 when they are chosen with `secrets.credentials`.
 

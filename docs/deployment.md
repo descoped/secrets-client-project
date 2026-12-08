@@ -19,7 +19,7 @@ These hold in every environment except a test that turns guarded memory off.
 Need | Why | How
 ---|---|---
 Java 25 | the library is compiled for Java 25 | a Java 25 JRE in the image
-Native access | guarded memory calls the C library; without it, `create` refuses | `java --enable-native-access=io.descoped.secrets.api` on the module path, `--enable-native-access=ALL-UNNAMED` on the class path
+Native access | guarded memory calls the C library; without it, `create` refuses | `java --enable-native-access=io.descoped.safe` on the module path, `--enable-native-access=ALL-UNNAMED` on the class path
 Linux or macOS, x86_64 or aarch64 | guarded memory refuses elsewhere | any Linux base image
 OpenSSL 3 | TLS for both network providers, and SigV4 signing for AWS | Debian and Ubuntu: `libssl3` (`libssl3t64` on Ubuntu 24.04); macOS: `brew install openssl@3`
 A locked-memory limit that fits the secrets | values are locked with `mlock`; a limit too low fails with "Cannot lock" | `ulimit -l`, `docker run --ulimit memlock=...`, an ECS task's `ulimits`
@@ -96,11 +96,11 @@ COPY target/app.jar /app/app.jar
 ENTRYPOINT ["java", "--enable-native-access=ALL-UNNAMED", "-jar", "/app/app.jar"]
 ```
 
-On the module path, name the API module instead:
+On the module path, name safe-buffers' module, the one that makes the native calls, instead:
 
 ```dockerfile
 COPY target/modules/ /app/modules/
-ENTRYPOINT ["java", "--enable-native-access=io.descoped.secrets.api", \
+ENTRYPOINT ["java", "--enable-native-access=io.descoped.safe", \
             "--module-path", "/app/modules", "--module", "com.example.app/com.example.app.Main"]
 ```
 
@@ -381,7 +381,7 @@ and give the test JVM the flag, for example through Surefire's `argLine`:
 </plugin>
 ```
 
-Use `--enable-native-access=io.descoped.secrets.api` instead when the tests run on the module path. Every provider
+Use `--enable-native-access=io.descoped.safe` instead when the tests run on the module path. Every provider
 follows the same contract ([The API](api.md#the-contract)), so a test against `safe-configuration` exercises the
 same error handling the application meets in production.
 

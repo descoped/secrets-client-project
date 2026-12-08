@@ -14,8 +14,8 @@ session token and the values are never on the Java heap.
 - Maven: `io.descoped.secrets:secrets-provider-aws-secrets-manager`, scope `runtime`
 - Provider name: `aws-secrets-manager`
 - JPMS module: `io.descoped.secrets.provider.aws`; only the initializer is public
-- Depends on: [secrets-client-api](../api.md) only
-- Needs native access: `--enable-native-access=io.descoped.secrets.api` (`ALL-UNNAMED` on the class path)
+- Depends on: [secrets-client-api](../api.md) only (and, through it, safe-buffers)
+- Needs native access: `--enable-native-access=io.descoped.safe` (`ALL-UNNAMED` on the class path)
 - Needs OpenSSL 3: `libssl.so.3` and `libcrypto.so.3` on Linux (Debian and Ubuntu: the `libssl3` package, which
   minimal and distroless images may lack); on macOS, `brew install openssl@3`
 

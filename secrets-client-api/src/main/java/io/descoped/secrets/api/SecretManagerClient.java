@@ -1,5 +1,8 @@
 package io.descoped.secrets.api;
 
+import io.descoped.safe.SafeBuffersException;
+import io.descoped.safe.Secret;
+import io.descoped.safe.SecretMemory;
 import io.descoped.service.provider.api.ProviderConfigurator;
 import org.jspecify.annotations.Nullable;
 
@@ -58,8 +61,8 @@ public interface SecretManagerClient extends AutoCloseable {
      * @param secretVersion the version to read, or {@code null} for the latest
      * @return the value, to close when it is no longer needed
      * @throws SecretNotFoundException if the secret or the version does not exist
-     * @throws SecretManagerException  if the secret cannot be read, or guarded memory is not available (see
-     *                                 {@link SecretMemory})
+     * @throws SecretManagerException  if the secret cannot be read
+     * @throws SafeBuffersException    if guarded memory or OpenSSL fails (see {@link SecretMemory})
      * @throws IllegalStateException   if the client is closed
      * @throws NullPointerException    if {@code secretName} is {@code null}
      */
@@ -71,7 +74,8 @@ public interface SecretManagerClient extends AutoCloseable {
      * @param secretName the name of the secret
      * @return the value, to close when it is no longer needed
      * @throws SecretNotFoundException if the secret does not exist
-     * @throws SecretManagerException  if the secret cannot be read, or guarded memory is not available
+     * @throws SecretManagerException  if the secret cannot be read
+     * @throws SafeBuffersException    if guarded memory or OpenSSL fails
      * @throws IllegalStateException   if the client is closed
      * @throws NullPointerException    if {@code secretName} is {@code null}
      */
@@ -89,6 +93,7 @@ public interface SecretManagerClient extends AutoCloseable {
      * @param secretValue the value of the new version
      * @return the id of the new version, as {@link #read(String, String)} accepts it
      * @throws SecretManagerException        if the version cannot be added
+     * @throws SafeBuffersException          if guarded memory or OpenSSL fails
      * @throws UnsupportedOperationException if the provider is read-only
      * @throws IllegalStateException         if the client or {@code secretValue} is closed
      * @throws NullPointerException          if an argument is {@code null}
@@ -119,6 +124,9 @@ public interface SecretManagerClient extends AutoCloseable {
      *                                  key
      * @throws io.descoped.service.provider.api.ProviderException if no provider, or more than one, has that name
      * @throws SecretManagerException   if the provider cannot be initialized
+     * @throws SafeBuffersException     if guarded memory cannot be created: no native access for
+     *                                  {@code io.descoped.safe}, an unsupported platform, or a locked-memory limit
+     *                                  too low; or OpenSSL 3 is missing for a provider that needs TLS
      * @throws NullPointerException     if {@code configuration}, or a key or value in it, is {@code null}
      */
     static SecretManagerClient create(Map<String, String> configuration) {
