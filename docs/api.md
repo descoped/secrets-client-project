@@ -157,9 +157,9 @@ try (SecretMemory memory = SecretMemory.create(configuration);
   pages are never accessible, so reading or writing past either end faults instead of reaching other memory.
 - **Accessible only while used.** A slab's pages are `PROT_NONE` unless a secret on them is being read, written or
   wiped.
-- **Never swapped.** The pages are locked with `mlock`. With `secrets.memory.lock=required` (the default) memory that
+- **Never swapped.** The pages are locked with `mlock`. With `safe.memory.lock=required` (the default) memory that
   cannot be locked is an error: raise the locked-memory limit (`ulimit -l`, `docker run --ulimit memlock=...`), or
-  set `secrets.memory.lock=preferred` to use it unlocked, which is logged once.
+  set `safe.memory.lock=preferred` to use it unlocked, which is logged once.
 - **Not in core dumps, not in a forked child** (Linux): `MADV_DONTDUMP`, and `MADV_WIPEONFORK` (or `MADV_DONTFORK`
   for `memfd_secret` memory).
 - **Hidden from the kernel** (Linux 5.14 and later): where the kernel offers `memfd_secret` (on by default since 6.5,
@@ -189,7 +189,7 @@ and what it does not.
 `getpagesize`; on Linux also `ftruncate`, `close`, and `syscall` for `memfd_secret` and `getrandom`, which a seccomp
 profile must allow) through the Foreign Function & Memory API, so the JVM must be started with `--enable-native-access=io.descoped.safe` (or
 `--enable-native-access=ALL-UNNAMED` on the class path). Without it, `SecretMemory.create` refuses. It runs on Linux
-and macOS, on x86_64 and aarch64; elsewhere it refuses too. `secrets.memory.guard=off` gives plain off-heap memory
+and macOS, on x86_64 and aarch64; elsewhere it refuses too. `safe.memory.guard=off` gives plain off-heap memory
 without any of the protection above and without native access; it is meant for tests.
 
 ## JPMS

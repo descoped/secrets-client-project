@@ -10,14 +10,15 @@ order: 11
 
 Guarded memory, TLS and SHA-256 moved into [safe-buffers](https://github.com/descoped/safe-buffers), which the API
 module requires transitively; the Maven coordinates of the secrets modules are unchanged, and safe-buffers comes with
-`secrets-client-api`. They behave as in 3.1; three things change:
+`secrets-client-api`. They behave as in 3.1; what changes is their package, the JVM flag, their configuration keys
+and their exception:
 
 3.1 | 3.2
 ---|---
 `import io.descoped.secrets.api.Secret;` and `...SecretMemory;` | `import io.descoped.safe.Secret;` and `import io.descoped.safe.SecretMemory;`. A module that `requires io.descoped.secrets.api` reads `io.descoped.safe` without naming it
 `--enable-native-access=io.descoped.secrets.api` | `--enable-native-access=io.descoped.safe` on the module path; `ALL-UNNAMED` on the class path as before
 `catch (SecretManagerException e)` for no native access, memory that cannot be locked, OpenSSL missing, or invalid UTF-8 in `withChars` | `catch (SafeBuffersException e)` (`io.descoped.safe`); every other failure is still a `SecretManagerException`
-`SecretMemory.GUARD_KEY`, `SecretMemory.LOCK_KEY` (`secrets.memory.guard`, `secrets.memory.lock`) | the same keys, on `io.descoped.safe.SecretMemory`
+`secrets.memory.guard`, `secrets.memory.lock` in the configuration | `safe.memory.guard`, `safe.memory.lock` (`io.descoped.safe.SecretMemory.GUARD_KEY`, `LOCK_KEY`), same values and defaults. The old names are ignored: with `secrets.memory.guard=off` a test gets guarded memory and needs native access; with `secrets.memory.lock=preferred` a container whose locked-memory limit is too low fails with "Cannot lock"
 Tests on `io.descoped.secrets:secrets-test-support` (never published) | `io.descoped.safe:safe-buffers-test-support` in test scope; `HeapCanary` and `HeapDump` are in `io.descoped.safe.test.support`
 
 A provider of your own changes its imports the same way ([Writing a provider](writing-a-provider.md)), and uses

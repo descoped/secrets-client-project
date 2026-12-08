@@ -47,7 +47,7 @@ sequenceDiagram
 
 Mapping a slab is a fixed series of calls to the operating system. The data pages start without access, become
 writable only while they are set up, and end without access again. A lock that fails is an error with
-`secrets.memory.lock=required` (the default), and the message names the locked-memory limit.
+`safe.memory.lock=required` (the default), and the message names the locked-memory limit.
 
 ```mermaid
 sequenceDiagram

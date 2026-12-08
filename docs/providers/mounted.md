@@ -30,7 +30,7 @@ Key | Description
 ---|---
 `secrets.provider` | `mounted` (required)
 `secrets.mounted.directory` | the directory the secrets are mounted under (required); it must exist when the client is created
-`secrets.memory.guard`, `secrets.memory.lock` | the guarded memory; see [the API](../api.md#guarded-memory-secretmemory-and-secret)
+`safe.memory.guard`, `safe.memory.lock` | the guarded memory; see [the API](../api.md#guarded-memory-secretmemory-and-secret)
 
 ```java
 SecretManagerClient client = SecretManagerClient.create(Map.of(

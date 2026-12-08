@@ -230,7 +230,7 @@ the identity the platform uses to fetch the secrets does. The details are on the
 Cloud Run's second-generation execution environment has passed the live tests with guarded memory locked as by
 default and `memfd_secret` in use. Kubernetes has no pod field for the locked-memory limit: it comes from the
 container runtime on the node. If a client fails with "Cannot lock" on GKE, raise the limit in the runtime's
-configuration or, accepting swap as a leak path, set `secrets.memory.lock=preferred`.
+configuration or, accepting swap as a leak path, set `safe.memory.lock=preferred`.
 
 ## AWS: ECS, EC2 and EKS
 
@@ -342,7 +342,7 @@ What this costs: the role's keys are on the heap, outside the library's guarante
 client still copies them into guarded memory for signing, and secret values still never reach the heap. A heap dump
 of the function would hold the keys but not the values. Lambda has not been among the platforms verified. The JVM
 still needs the native-access flag, so use a container image whose entrypoint passes it, as above. If the function
-fails with "Cannot lock", `secrets.memory.lock=preferred` runs it with unlocked memory, which is logged once.
+fails with "Cannot lock", `safe.memory.lock=preferred` runs it with unlocked memory, which is logged once.
 
 ## Tests
 
@@ -360,14 +360,14 @@ void readsTheDatabasePassword() throws IOException {
     try (SecretManagerClient client = SecretManagerClient.create(Map.of(
             "secrets.provider", "safe-configuration",
             "secrets.property-resource-path", file.toString(),
-            "secrets.memory.guard", "off"));
+            "safe.memory.guard", "off"));
          Secret password = client.read("db.password")) {
         assertEquals("not-a-real-secret", password.withChars(String::new));
     }
 }
 ```
 
-`secrets.memory.guard=off` gives plain off-heap memory: no guard pages, no locking, no access control, and no
+`safe.memory.guard=off` gives plain off-heap memory: no guard pages, no locking, no access control, and no
 native access needed. It is meant for tests only. To test with guarded memory as in production, leave the key out
 and give the test JVM the flag, for example through Surefire's `argLine`:
 
@@ -398,4 +398,4 @@ ECS, EKS Pod Identity | `aws-secrets-manager` | `secrets.region`, `secrets.crede
 EC2 | `aws-secrets-manager` | `secrets.region`, `secrets.credentials=instance` | temporary keys
 EKS with the CSI driver | `mounted` | `secrets.mounted.directory` | none
 Lambda | `aws-secrets-manager` | `secrets.credentials=environment` | the role's keys, also on the heap
-Tests | `safe-configuration` | a `@TempDir` file, `secrets.memory.guard=off` | none
+Tests | `safe-configuration` | a `@TempDir` file, `safe.memory.guard=off` | none

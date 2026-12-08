@@ -25,7 +25,7 @@ Threat | Protection
 ---|---
 A heap dump (`jmap`, `-XX:+HeapDumpOnOutOfMemoryError`, a diagnostic agent) | The value is never on the heap, so it is not in the dump. Proven by the canary tests (below).
 The garbage collector leaving copies of moved objects behind | Off-heap memory is never moved or copied by the collector.
-Swap | Pages are locked with `mlock`; by default, memory that cannot be locked is an error (`secrets.memory.lock=required`).
+Swap | Pages are locked with `mlock`; by default, memory that cannot be locked is an error (`safe.memory.lock=required`).
 Core dumps (Linux) | `MADV_DONTDUMP`.
 A forked child process (Linux) | `MADV_WIPEONFORK`, or `MADV_DONTFORK` for `memfd_secret` memory.
 The kernel reading the pages by accident, or through its direct map (Linux 5.14+) | `memfd_secret` where the kernel offers it: the pages are removed from the kernel's direct map.
@@ -58,7 +58,7 @@ A header injected through a token | A secret header value with a control charact
 - **What is not secret stays on the heap.** A response's status line and headers, the names of JSON fields, a
   secret's name and an AWS access key ID are ordinary Java objects. Only values and the credentials that grant access
   to them are kept in guarded memory.
-- **`secrets.memory.guard=off`** turns all of this off. It is meant for tests.
+- **`safe.memory.guard=off`** turns all of this off. It is meant for tests.
 
 ## Credentials
 
@@ -85,7 +85,7 @@ temporary credentials are fetched again before they expire.
 - **A locked-memory limit** large enough for the secrets in use. Memory is taken in slabs of whole pages. If the
   limit is too low, a client fails with "Cannot lock". Raise the limit (`ulimit -l`, `docker run --ulimit
   memlock=...`, the `ulimits` of an ECS task definition) or, accepting swap as a leak path,
-  `secrets.memory.lock=preferred`.
+  `safe.memory.lock=preferred`.
 - **A seccomp profile** that allows, in addition to what the JVM needs, the calls
   [guarded memory makes](api.md#guarded-memory-secretmemory-and-secret) (`mmap`, `mprotect`, `mlock`, `munlock`,
   `munmap`, `madvise`, `ftruncate`, `close`, and `syscall` for `memfd_secret` and `getrandom`), if the platform

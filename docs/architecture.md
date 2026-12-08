@@ -144,7 +144,7 @@ Linux kept out of core dumps and taken from `memfd_secret` where the kernel offe
 [Guarded memory](api.md#guarded-memory-secretmemory-and-secret) lists each protection and the configuration that
 controls it.
 
-With `secrets.memory.guard=off` the pool uses plain slabs instead: off-heap memory from the JVM, wiped when freed,
+With `safe.memory.guard=off` the pool uses plain slabs instead: off-heap memory from the JVM, wiped when freed,
 without guard pages, locking, access control or native access. It is meant for tests.
 
 Reading a file or channel into a `Secret` (`SecretMemory.read`) goes straight into a block. When the slabs come from
@@ -238,7 +238,7 @@ an AWS access key ID. [The security model](security.md) says where the protectio
   `IllegalStateException`, and so is closing its client or memory there.
 - **Segments are confined.** In guarded memory, the segment a callback gets is bound to an arena of that call,
   confined to the calling thread. Using it from another thread, or after the call, fails. With
-  `secrets.memory.guard=off` the callback gets the block itself, which is not confined.
+  `safe.memory.guard=off` the callback gets the block itself, which is not confined.
 - **Slabs** count their readers and writers under a lock of their own and set the page protection from the counts:
   writable while anything writes, readable while anything reads, inaccessible otherwise.
 - **Network calls block the calling thread** until the response arrives or a timeout expires. A host name is looked
