@@ -45,6 +45,49 @@ The BOM manages the secrets modules only. The modules have no third-party depend
 which come through the API module: [service-provider-api](https://github.com/descoped/service-provider-api), and
 [safe-buffers](https://github.com/descoped/safe-buffers) (guarded memory, TLS and SHA-256 through OpenSSL).
 
+### safe-buffers, and other libraries that use it
+
+safe-buffers is a library of its own, released on its own and owned by no one user; what it promises is in its own
+documentation. What the secrets client takes responsibility for, and what it leaves to the application:
+
+- **One safe-buffers version per release.** Each secrets-client release is built and tested against one
+  safe-buffers version, named in its [CHANGELOG](https://github.com/descoped/secrets-client-project/blob/master/CHANGELOG.md)
+  section. The secrets client moves to another safe-buffers version only in a release, and when that move changes
+  anything for you (a package, a configuration key, an exception), the CHANGELOG says so and
+  [Migrating](migrating.md) has a section for it. The guarantees on this site, the canary heap-dump tests included,
+  hold for that version.
+- **Its configuration is safe-buffers'.** The client passes its configuration map to `SecretMemory.create`, so the
+  memory keys (`safe.memory.guard`, `safe.memory.lock`) are safe-buffers' names and behaviour. Keys it does not know,
+  old names included, are ignored without a warning.
+- **The application owns the version.** Maven keeps one safe-buffers jar per application and chooses it by "nearest
+  wins", not "newest wins". If another library also uses safe-buffers, the version
+  Maven picks may not be the one the secrets client was built against, and a mismatch shows only at runtime
+  (`NoSuchMethodError`, a missing class, a key that is ignored). Pin safe-buffers yourself to the version the
+  secrets client names, and have the build fail when a dependency needs a newer one:
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.descoped.safe</groupId>
+            <artifactId>safe-buffers</artifactId>
+            <version><!-- the version in the secrets client's CHANGELOG --></version>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+```
+
+  and `maven-enforcer-plugin`'s `requireUpperBoundDeps` rule. A safe-buffers version other than the one a release
+  names is not tested with it.
+- **Locked memory is shared.** The locked-memory limit (`RLIMIT_MEMLOCK`) is the process's, and every `SecretMemory`
+  counts against it, whichever library created it: each client locks at least one slab when it is created, plus the
+  secrets it holds. Size the limit for every client and every other library that uses safe-buffers in the process,
+  or set `safe.memory.lock=preferred` to accept swap. Neither the secrets client nor safe-buffers changes the limit.
+- **Native access** is one flag for all of them: `--enable-native-access=io.descoped.safe` on the module path,
+  `--enable-native-access=ALL-UNNAMED` on the class path.
+
+### Releases and SNAPSHOTs
+
 Releases are on Maven Central. **No SNAPSHOT goes to Maven Central.** SNAPSHOTs of `master`, and of a branch when
 run by hand (`X.Y.Z-<branch>-SNAPSHOT`), are published by CI to `https://maven.descoped.io/` after a green build;
 releases never go there. Builds older than the newest are deleted after 14 days, and a branch SNAPSHOT 30 days after
