@@ -83,7 +83,10 @@ documentation. What the secrets client takes responsibility for, and what it lea
   counts against it, whichever library created it: each client locks at least one slab when it is created, plus the
   secrets it holds. Size the limit for every client and every other library that uses safe-buffers in the process,
   or set `safe.memory.lock=preferred` to accept swap. Neither the secrets client nor safe-buffers changes the limit.
-- **Native access** is one flag for all of them: `--enable-native-access=io.descoped.safe`.
+- **Native access** is one flag for all of them: `--enable-native-access=io.descoped.safe` on the module path,
+  `--enable-native-access=ALL-UNNAMED` on the class path.
+
+### Releases and SNAPSHOTs
 
 Releases are on Maven Central. **No SNAPSHOT goes to Maven Central.** SNAPSHOTs of `master`, and of a branch when
 run by hand (`X.Y.Z-<branch>-SNAPSHOT`), are published by CI to `https://maven.descoped.io/` after a green build;

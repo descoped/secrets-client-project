@@ -40,6 +40,8 @@ older tags carry their module's name (`secrets-client-api/2.0.3`); those tags st
   Google Secret Manager (`just live-google`, and on Cloud Run with the metadata server) and AWS Secrets Manager
   (`just live-aws`, and on ECS and EC2 with role credentials). CI cannot run these.
 - `CHANGELOG.md` has a section `## <version>` with what changed for users, merged in a pull request.
+- The root POM's `safe-buffers.version` is a release on Maven Central (the `central` profile refuses a SNAPSHOT) and
+  is the safe-buffers version that section names as built and tested on.
 - `~/.m2/settings.xml` has the server `central` with the Central Portal token and
   `<repositoryOrigins><repositoryOrigin>https://central.sonatype.com</repositoryOrigin></repositoryOrigins>`. Maven
   3.10 only sends a server's credentials to the hosts it knows for that id. The owner's `secrets` profile
