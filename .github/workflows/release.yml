@@ -83,7 +83,7 @@ jobs:
           persist-credentials: false
 
       # Only what is on master is released: the tag's commit must be in master's history, so a tag made on a branch
-      # that was never merged stops here, before anything is signed.
+      # that was never merged stops here, before anything is signed. A dry run builds master itself, with no tag.
       - name: The tag is on master
         if: steps.published.outputs.yes != 'true' && !inputs.dry_run
         run: |

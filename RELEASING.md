@@ -44,7 +44,9 @@ older tags carry their module's name (`secrets-client-api/2.0.3`); those tags st
 - The root POM's `safe-buffers.version` is a release on Maven Central (the `central` profile refuses a SNAPSHOT) and
   is the safe-buffers version that section names as built and tested on.
 - The organization secrets the `Release` workflow uses reach this repository; they go only to the repositories that
-  release, which only the owner can push to: `GPG_SIGNING_KEY` and `GPG_PASSPHRASE`
+  release. What keeps them from another branch's workflow is who can change workflow files: only the owner, and an
+  app with the `workflows` permission (the Claude app that pushes branches here does not have it). The secrets are:
+  `GPG_SIGNING_KEY` and `GPG_PASSPHRASE`
   (a signing subkey of the owner's key, whose public key with the subkey and the owner's user ID, the email verified
   there, is on `keys.openpgp.org`, fingerprint `91AC8EF67A3C2615B47B68C7D25CC8C8B6DAF1D4`, which `release.yml`'s dry
   run names too: change both when the key changes), `CENTRAL_TOKEN_USER` and `CENTRAL_TOKEN_PASSWORD` (the Central
