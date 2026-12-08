@@ -24,10 +24,11 @@ Guarded memory, the OpenSSL binding, TLS (`io.descoped.safe.tls`), SHA-256/HMAC-
 and the canary heap-dump harness (`safe-buffers-test-support`) are in
 [safe-buffers](https://github.com/descoped/safe-buffers-project) (`io.descoped.safe`, version in the root POM's
 `safe-buffers.version`), extracted from this repository for 3.2.0. Changes to them are made there, not here (ask the
-safe-buffers session); this repository makes no native call. safe-buffers takes no responsibility for its users
-(the owner's decision), so this repository takes it for its own: each release names in its `CHANGELOG.md` section
-the safe-buffers version it is built and tested on, a move to another one happens only in a release and is
-documented (CHANGELOG, `docs/migrating.md`) when it changes anything for users, and
+safe-buffers session); this repository makes no native call. safe-buffers states what it guarantees and what an
+application must do itself (its `docs/compatibility.md`: semantic versioning from 0.1.0, a breaking change raises the
+minor version while it is 0.x). This repository is such an application, and takes on that part for its users: each
+release names in its `CHANGELOG.md` section the safe-buffers version it is built and tested on, a move to another one
+happens only in a release and is documented (CHANGELOG, `docs/migrating.md`) when it changes anything for users, and
 `docs/getting-started.md#safe-buffers-and-other-libraries-that-use-it` stays true: what the client guarantees, and
 what the application owns (the version Maven picks, the shared locked-memory limit).
 
