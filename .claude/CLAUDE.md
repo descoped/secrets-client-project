@@ -27,9 +27,8 @@ and the canary heap-dump harness (`safe-buffers-test-support`) are in
 safe-buffers session); this repository makes no native call. safe-buffers states what it guarantees and what an
 application must do itself (its `docs/compatibility.md`: semantic versioning from 0.1.0, a breaking change raises the
 minor version while it is 0.x). This repository is such an application, and takes on that part for its users: each
-release names in its `CHANGELOG.md` section
-the safe-buffers version it is built and tested on, a move to another one happens only in a release and is
-documented (CHANGELOG, `docs/migrating.md`) when it changes anything for users, and
+release names in its `CHANGELOG.md` section the safe-buffers version it is built and tested on, a move to another one
+happens only in a release and is documented (CHANGELOG, `docs/migrating.md`) when it changes anything for users, and
 `docs/getting-started.md#safe-buffers-and-other-libraries-that-use-it` stays true: what the client guarantees, and
 what the application owns (the version Maven picks, the shared locked-memory limit).
 
