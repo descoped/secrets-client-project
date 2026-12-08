@@ -21,8 +21,8 @@ never on the Java heap unless the caller makes a heap copy (`withBytes`, `withCh
 - Maven: `io.descoped.secrets:secrets-provider-mounted`, scope `runtime`
 - Provider name: `mounted`
 - JPMS module: `io.descoped.secrets.provider.mounted`; only the initializer is public
-- Depends on: [secrets-client-api](../api.md) only
-- Needs native access: `--enable-native-access=io.descoped.secrets.api` (`ALL-UNNAMED` on the class path)
+- Depends on: [secrets-client-api](../api.md) only (and, through it, safe-buffers)
+- Needs native access: `--enable-native-access=io.descoped.safe` (`ALL-UNNAMED` on the class path)
 
 ## Configuration
 
@@ -30,7 +30,7 @@ Key | Description
 ---|---
 `secrets.provider` | `mounted` (required)
 `secrets.mounted.directory` | the directory the secrets are mounted under (required); it must exist when the client is created
-`secrets.memory.guard`, `secrets.memory.lock` | the guarded memory; see [the API](../api.md#guarded-memory-secretmemory-and-secret)
+`safe.memory.guard`, `safe.memory.lock` | the guarded memory; see [the API](../api.md#guarded-memory-secretmemory-and-secret)
 
 ```java
 SecretManagerClient client = SecretManagerClient.create(Map.of(

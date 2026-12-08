@@ -6,7 +6,8 @@
 
 Secrets that never touch the Java heap. One API reads and writes secrets in Google Secret Manager, AWS Secrets
 Manager, files the platform mounts, or a local file. Values and the credentials that grant access to them are held in
-guarded native memory, sent over TLS through the system's OpenSSL, and wiped when you are done.
+guarded native memory, sent over TLS through the system's OpenSSL, and wiped when you are done. The guarded memory,
+the TLS and the cryptography come from [safe-buffers](https://github.com/descoped/safe-buffers-project) (`io.descoped.safe`).
 
 - **One API, any backend.** The provider is chosen by configuration; the same code runs on a laptop and in production.
 - **Off the heap.** Guarded pages, closed outside a callback, never swapped, and on Linux out of core dumps.
@@ -18,7 +19,7 @@ guarded native memory, sent over TLS through the system's OpenSSL, and wiped whe
 ## Requirements
 
 - Java 25 or later, on Linux or macOS (x86_64 or aarch64)
-- The JVM flag `--enable-native-access=io.descoped.secrets.api` (`ALL-UNNAMED` on the class path)
+- The JVM flag `--enable-native-access=io.descoped.safe` (`ALL-UNNAMED` on the class path)
 - OpenSSL 3 for the Google and AWS providers (`libssl3` on Debian and Ubuntu, `brew install openssl@3` on macOS)
 
 ## Getting started
@@ -40,9 +41,9 @@ Add the API, and the provider you use at runtime:
 ```
 
 Releases are on Maven Central and need nothing but the dependency. SNAPSHOTs are never on Maven Central: CI
-publishes them to `https://maven.descoped.io/`, `X.Y.Z-SNAPSHOT` from `master` and `X.Y.Z-<branch>-SNAPSHOT` from a
-branch. Builds older than the newest are deleted after 14 days, and a branch SNAPSHOT 30 days after its last build, so
-depend on `X.Y.Z-SNAPSHOT`, never on a timestamped build. To use one, add the repository to your POM's `<repositories>`:
+publishes them to `https://maven.descoped.io/`, `X.Y.Z-SNAPSHOT` from `master` only. Builds older than the newest are
+deleted after 14 days, so depend on `X.Y.Z-SNAPSHOT`, never on a timestamped build. To use one, add the repository
+to your POM's `<repositories>`:
 
 ```xml
 <repository>
@@ -73,7 +74,7 @@ try (SecretManagerClient client = SecretManagerClient.create(Map.of(
 Run with native access:
 
 ```sh
-java --enable-native-access=io.descoped.secrets.api -m my.app/my.app.Main
+java --enable-native-access=io.descoped.safe -m my.app/my.app.Main
 ```
 
 ## Providers
@@ -106,13 +107,13 @@ run against real accounts only when their variables are set: `just live-google`,
 ## Project layout
 
 ```
-secrets-client-api/                       the API, guarded memory, and the network stack
+secrets-client-api/                       the API and the HTTP/1.1 and JSON the providers use
 secrets-provider-google-secret-manager/   Google Secret Manager
 secrets-provider-aws-secrets-manager/     AWS Secrets Manager
 secrets-provider-mounted/                 mounted files, read-only
 secrets-provider-safe-configuration/      a local key=value file
 secrets-client-bom/                       the BOM
-secrets-test-support/                     the heap-dump test harness (not published)
+secrets-coverage/                         one coverage report over every module (not published)
 src/it/consumer/                          JPMS smoke test
 docs/                                     documentation, published at ssc.descoped.io
 site/                                     the documentation site

@@ -1,6 +1,6 @@
 package io.descoped.secrets.provider.aws;
 
-import io.descoped.secrets.api.Secret;
+import io.descoped.safe.Secret;
 
 import java.time.Duration;
 import java.time.Instant;

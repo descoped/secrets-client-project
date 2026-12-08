@@ -1,6 +1,6 @@
 package io.descoped.secrets.provider.google.test;
 
-import io.descoped.secrets.api.Secret;
+import io.descoped.safe.Secret;
 import io.descoped.secrets.api.SecretManagerClient;
 import io.descoped.secrets.api.SecretNotFoundException;
 import org.junit.jupiter.api.AfterAll;

@@ -1,6 +1,6 @@
 package io.descoped.secrets.provider.aws.test;
 
-import io.descoped.secrets.test.support.HeapCanary;
+import io.descoped.safe.test.support.HeapCanary;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -8,6 +8,38 @@
 All notable changes. All modules share one version. Versions do not follow semantic versioning: a release that
 breaks anything says so here, and the migration guide has a section for it.
 
+## 3.2.0
+
+Not released yet. Guarded memory, TLS and SHA-256/HMAC-SHA256 moved out of the API module into
+[safe-buffers](https://github.com/descoped/safe-buffers-project), a library of their own that the API module requires. They
+work as before; their package, the JVM flag, their configuration keys and their exception changed. A breaking
+release: see
+[Migrating from 3.1](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-31-to-32).
+
+### Changed
+
+- Built and tested on safe-buffers 0.1.0. Pin that version if another library in your application uses safe-buffers
+  too ([safe-buffers, and other libraries that use it](https://github.com/descoped/secrets-client-project/blob/master/docs/getting-started.md#safe-buffers-and-other-libraries-that-use-it)).
+- `Secret` and `SecretMemory` are `io.descoped.safe.Secret` and `io.descoped.safe.SecretMemory`, from
+  `io.descoped.safe:safe-buffers`. The API module requires it transitively, so an application that requires
+  `io.descoped.secrets.api` reads them and gets the jar with the API.
+- Native access is for safe-buffers' module, the only one that makes native calls:
+  `--enable-native-access=io.descoped.safe` (still `ALL-UNNAMED` on the class path).
+- The guarded-memory configuration keys are `safe.memory.guard` and `safe.memory.lock` (were `secrets.memory.guard`
+  and `secrets.memory.lock`), with the same values and defaults. The old names are ignored, so rename them: a test
+  with `secrets.memory.guard=off` would get guarded memory, and a container with `secrets.memory.lock=preferred` and a
+  low locked-memory limit would fail with "Cannot lock".
+- Failures of guarded memory and OpenSSL are `io.descoped.safe.SafeBuffersException`, from every provider: no native
+  access, an unsupported platform, memory that cannot be locked, OpenSSL 3 missing, and invalid UTF-8 in `withChars`.
+  Every other failure is a `SecretManagerException` as before, and so is a CA file (`secrets.tls.ca-file`) that cannot
+  be read.
+
+### Removed
+
+- `secrets-test-support`, never published: the canary heap-dump harness is `io.descoped.safe:safe-buffers-test-support`.
+- The API module's qualified exports `io.descoped.secrets.api.tls` and `io.descoped.secrets.api.crypto`: TLS and
+  SHA-256 are safe-buffers' public `io.descoped.safe.tls` and `io.descoped.safe.crypto`.
+
 ## 3.1.0
 
 Released 2026-12-03. 3.1 keeps secrets, and the tokens and keys that grant access to them, off the Java heap: in

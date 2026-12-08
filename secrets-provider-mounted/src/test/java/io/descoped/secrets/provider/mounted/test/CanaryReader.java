@@ -1,8 +1,8 @@
 package io.descoped.secrets.provider.mounted.test;
 
-import io.descoped.secrets.api.Secret;
+import io.descoped.safe.Secret;
+import io.descoped.safe.test.support.HeapDump;
 import io.descoped.secrets.api.SecretManagerClient;
-import io.descoped.secrets.test.support.HeapDump;
 
 import java.lang.foreign.ValueLayout;
 import java.nio.file.Path;

@@ -47,7 +47,7 @@ sequenceDiagram
 
 Mapping a slab is a fixed series of calls to the operating system. The data pages start without access, become
 writable only while they are set up, and end without access again. A lock that fails is an error with
-`secrets.memory.lock=required` (the default), and the message names the locked-memory limit.
+`safe.memory.lock=required` (the default), and the message names the locked-memory limit.
 
 ```mermaid
 sequenceDiagram
@@ -97,7 +97,7 @@ sequenceDiagram
 
 - `withSegment` skips the decoding and the array. The segment belongs to an arena that closes when the callback
   returns, and only the calling thread may use it, so it cannot be kept.
-- `withChars` decodes strict UTF-8 itself. Invalid UTF-8 is a `SecretManagerException`, and the action never runs.
+- `withChars` decodes strict UTF-8 itself. Invalid UTF-8 is a `SafeBuffersException`, and the action never runs.
 - `withBytes` copies the bytes into an array, and zeros it afterwards.
 - A callback holds the secret's read lock, so a `close()` from another thread waits until it returns.
 

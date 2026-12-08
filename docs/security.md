@@ -25,7 +25,7 @@ Threat | Protection
 ---|---
 A heap dump (`jmap`, `-XX:+HeapDumpOnOutOfMemoryError`, a diagnostic agent) | The value is never on the heap, so it is not in the dump. Proven by the canary tests (below).
 The garbage collector leaving copies of moved objects behind | Off-heap memory is never moved or copied by the collector.
-Swap | Pages are locked with `mlock`; by default, memory that cannot be locked is an error (`secrets.memory.lock=required`).
+Swap | Pages are locked with `mlock`; by default, memory that cannot be locked is an error (`safe.memory.lock=required`).
 Core dumps (Linux) | `MADV_DONTDUMP`.
 A forked child process (Linux) | `MADV_WIPEONFORK`, or `MADV_DONTFORK` for `memfd_secret` memory.
 The kernel reading the pages by accident, or through its direct map (Linux 5.14+) | `memfd_secret` where the kernel offers it: the pages are removed from the kernel's direct map.
@@ -58,7 +58,7 @@ A header injected through a token | A secret header value with a control charact
 - **What is not secret stays on the heap.** A response's status line and headers, the names of JSON fields, a
   secret's name and an AWS access key ID are ordinary Java objects. Only values and the credentials that grant access
   to them are kept in guarded memory.
-- **`secrets.memory.guard=off`** turns all of this off. It is meant for tests.
+- **`safe.memory.guard=off`** turns all of this off. It is meant for tests.
 
 ## Credentials
 
@@ -75,7 +75,7 @@ temporary credentials are fetched again before they expire.
 
 ## What the platform must provide
 
-- **Native access.** Start the JVM with `--enable-native-access=io.descoped.secrets.api`
+- **Native access.** Start the JVM with `--enable-native-access=io.descoped.safe`
   (`--enable-native-access=ALL-UNNAMED` on the class path). Without it, a client refuses to start rather than run
   unguarded. The JPMS smoke test checks this on the module path and the class path.
 - **Linux or macOS, on x86_64 or aarch64.** Elsewhere, including Windows, a client refuses to start.
@@ -85,7 +85,7 @@ temporary credentials are fetched again before they expire.
 - **A locked-memory limit** large enough for the secrets in use. Memory is taken in slabs of whole pages. If the
   limit is too low, a client fails with "Cannot lock". Raise the limit (`ulimit -l`, `docker run --ulimit
   memlock=...`, the `ulimits` of an ECS task definition) or, accepting swap as a leak path,
-  `secrets.memory.lock=preferred`.
+  `safe.memory.lock=preferred`.
 - **A seccomp profile** that allows, in addition to what the JVM needs, the calls
   [guarded memory makes](api.md#guarded-memory-secretmemory-and-secret) (`mmap`, `mprotect`, `mlock`, `munlock`,
   `munmap`, `madvise`, `ftruncate`, `close`, and `syscall` for `memfd_secret` and `getrandom`), if the platform
@@ -108,7 +108,9 @@ with it, over http and TLS), checksums it in place to show it really read it, cl
 heap, unreachable objects included. The test fails if the dump holds a copy of the canary in ASCII or UTF-8, UTF-16
 (either byte order), hex (lower or upper case), Base64 or Base64url (at each of its three alignments). Each encoded
 form is searched for three 24-byte windows of it, at its start, middle and end, so a copy of most of the canary is
-found as well as a whole one. The harness proves itself too: a canary kept on the heap is found in each encoding.
+found as well as a whole one. The harness is safe-buffers' (`safe-buffers-test-support`), which proves itself in its
+own tests: a canary kept on the heap is found in each encoding. safe-buffers also has canary tests for guarded memory,
+SHA-256, HMAC-SHA256 and TLS on their own.
 The AWS credential chain is tested through its container endpoint; the shared credentials file and IMDS are tested
 when they are chosen with `secrets.credentials`.
 

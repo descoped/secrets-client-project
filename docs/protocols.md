@@ -8,9 +8,10 @@ order: 5
 
 The network providers, [google-secret-manager](providers/google-secret-manager.md) and
 [aws-secrets-manager](providers/aws-secrets-manager.md), speak HTTP/1.1 over TLS without the JDK's networking
-stack above the socket. The API module holds the shared parts: TLS through the system's OpenSSL 3
-(`io.descoped.secrets.api.tls`), HTTP/1.1, JSON and the encodings (`io.descoped.secrets.api.http`), and SHA-256 and
-HMAC-SHA256 (`io.descoped.secrets.api.crypto`). Each is exported only to the provider modules. This page describes
+stack above the socket. The shared parts come from two places: HTTP/1.1, JSON and the encodings from the API module
+(`io.descoped.secrets.api.http`, exported only to the provider modules), and TLS through the system's OpenSSL 3
+(`io.descoped.safe.tls`) and SHA-256 and HMAC-SHA256 (`io.descoped.safe.crypto`) from
+[safe-buffers](https://github.com/descoped/safe-buffers-project). This page describes
 what goes over the wire and where each byte is held on the way. Why secrets must stay off the Java heap is the topic
 of the [security model](security.md); guarded memory itself is described in
 [the API](api.md#guarded-memory-secretmemory-and-secret).
@@ -57,8 +58,8 @@ For a host name, the session sets the expected name (`SSL_set1_host`) and sends 
 or IPv6 without brackets), it sets the expected address instead and sends no SNI. When the handshake completes, the
 session checks once more that the server sent a certificate and that OpenSSL's verify result is `X509_V_OK`. A
 certificate that does not chain to a trusted root, or does not match the name or address, fails the handshake with
-OpenSSL's verify error in the message. `TlsSessionTest` covers a host name, an IPv4 and an IPv6 address, another
-name, another address and an untrusted certificate.
+OpenSSL's verify error in the message. safe-buffers' `TlsSessionTest` covers a host name, an IPv4 and an IPv6
+address, another name, another address and an untrusted certificate.
 
 ### Memory BIOs
 

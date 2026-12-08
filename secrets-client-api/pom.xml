@@ -6,7 +6,7 @@
     <parent>
         <groupId>io.descoped.secrets</groupId>
         <artifactId>secrets-client-project</artifactId>
-        <version>3.1.1-SNAPSHOT</version>
+        <version>3.2.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>secrets-client-api</artifactId>
@@ -20,6 +20,12 @@
             <groupId>io.descoped.spi</groupId>
             <artifactId>service-provider-api</artifactId>
             <version>${service-provider-api.version}</version>
+        </dependency>
+        <!-- Secret and SecretMemory are in the API's signatures, so the module requires it transitively. -->
+        <dependency>
+            <groupId>io.descoped.safe</groupId>
+            <artifactId>safe-buffers</artifactId>
+            <version>${safe-buffers.version}</version>
         </dependency>
         <!-- Nullness annotations for Kotlin: needed only to compile this module. Kotlin reads them from the class files
              without the jar, and javac ignores them, so no user needs JSpecify (requires static, not transitive). -->
