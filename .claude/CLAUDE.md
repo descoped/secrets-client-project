@@ -125,6 +125,7 @@ just release-central <v>         # the Release workflow signs the tag and upload
 just release-dry-run <v>         # the Release workflow's dry run from master: builds and signs, uploads nothing
 just central <v> [minutes]       # whether <v> is on Maven Central yet, waiting up to [minutes]
 just release-github <v>          # the GitHub release from CHANGELOG.md (step 3)
+just release-snapshot            # CI on master by hand: the next SNAPSHOT after a release (step 4)
 ```
 
 ## Working in this repository (Claude Code)

@@ -47,7 +47,9 @@ older tags carry their module's name (`secrets-client-api/2.0.3`); those tags st
   is the safe-buffers version that section names as built and tested on.
 - The organization secrets the `Release` workflow uses reach this repository: `GPG_SIGNING_KEY` and `GPG_PASSPHRASE`
   (a signing subkey of the owner's key, whose public key with the subkey and the owner's user ID, the email verified
-  there, is on `keys.openpgp.org`), `CENTRAL_TOKEN_USER` and `CENTRAL_TOKEN_PASSWORD` (the Central Portal token). A
+  there, is on `keys.openpgp.org`, fingerprint `91AC8EF67A3C2615B47B68C7D25CC8C8B6DAF1D4`, which `release.yml`'s dry
+  run names too: change both when the key changes), `CENTRAL_TOKEN_USER` and `CENTRAL_TOKEN_PASSWORD` (the Central
+  Portal token). The workflow runs only from master. A
   dry run checks them without uploading: `just release-dry-run <version>` (`gh workflow run release.yml --ref master
   -f version=<version> -f dry_run=true`); it reports 88 files, 22 signatures and `Good signature`.
 - The Portal's Usage Center (Publishing Settings) has room this month: a release costs 7 of the namespace's
@@ -103,7 +105,7 @@ Then publish the next SNAPSHOT, since the release's commits start no CI, and in 
 README and in [Getting started](docs/getting-started.md) to the new release:
 
 ```sh
-gh workflow run ci.yml --ref master
+just release-snapshot
 ```
 
 ## If something goes wrong

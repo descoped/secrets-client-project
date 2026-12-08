@@ -135,6 +135,10 @@ release-github version:
     just _release-run {{version}} github-release
     gh release view v{{version}} --json url -q .url
 
+# Step 4: CI on master by hand, which publishes the next SNAPSHOT (the release's commits start no CI)
+release-snapshot:
+    gh workflow run ci.yml --ref master
+
 # Runs a step of the Release workflow and follows that run, not an older one
 _release-run version step *args:
     before=$(gh run list --workflow release.yml --event workflow_dispatch -L 1 --json databaseId -q '.[0].databaseId // ""'); \
