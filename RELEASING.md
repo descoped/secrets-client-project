@@ -5,12 +5,10 @@ to Central: the Portal limits monthly publishing, and the `central` profile refu
 dependency.
 
 SNAPSHOTs go only to Descoped's AWS CodeArtifact repository, read publicly at `https://maven.descoped.io/`, for
-development across repositories. CI's `snapshot` job publishes them after a green build:
+development across repositories. CI's `snapshot` job publishes them after a green build, from master only:
 
-- a push to master publishes the current `X.Y.Z-SNAPSHOT`;
-- a run by hand on another branch (`gh workflow run ci.yml --ref <branch>`) publishes `X.Y.Z-<branch>-SNAPSHOT`, so
-  it never replaces master's;
-- a pull request or a tag publishes nothing.
+- a push to master, or a run by hand on master (`just release-snapshot`), publishes the current `X.Y.Z-SNAPSHOT`;
+- another branch, a pull request or a tag publishes nothing.
 
 The POM has no `<distributionManagement>`, so `deploy` without a target fails, and a release version can never go
 to maven.descoped.io. The job names the target on its command line (`-DaltSnapshotDeploymentRepository`, SNAPSHOTs
@@ -45,11 +43,13 @@ older tags carry their module's name (`secrets-client-api/2.0.3`); those tags st
   from the last version, and the main fixes in a line each.
 - The root POM's `safe-buffers.version` is a release on Maven Central (the `central` profile refuses a SNAPSHOT) and
   is the safe-buffers version that section names as built and tested on.
-- The organization secrets the `Release` workflow uses reach this repository: `GPG_SIGNING_KEY` and `GPG_PASSPHRASE`
+- The repository's environment `release`, limited to deployments from master, holds the secrets the `Release`
+  workflow's Central job uses, and only that job gets them: `GPG_SIGNING_KEY` and `GPG_PASSPHRASE`
   (a signing subkey of the owner's key, whose public key with the subkey and the owner's user ID, the email verified
   there, is on `keys.openpgp.org`, fingerprint `91AC8EF67A3C2615B47B68C7D25CC8C8B6DAF1D4`, which `release.yml`'s dry
   run names too: change both when the key changes), `CENTRAL_TOKEN_USER` and `CENTRAL_TOKEN_PASSWORD` (the Central
-  Portal token). The workflow runs only from master. A
+  Portal token). They are not organization secrets for this repository: those can't be limited to an environment, so
+  any branch's workflow could read them. The workflow runs only from master. A
   dry run checks them without uploading: `just release-dry-run <version>` (`gh workflow run release.yml --ref master
   -f version=<version> -f dry_run=true`); it reports 88 files, 22 signatures and `Good signature`.
 - The Portal's Usage Center (Publishing Settings) has room this month: a release costs 7 of the namespace's

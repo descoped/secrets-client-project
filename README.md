@@ -41,9 +41,9 @@ Add the API, and the provider you use at runtime:
 ```
 
 Releases are on Maven Central and need nothing but the dependency. SNAPSHOTs are never on Maven Central: CI
-publishes them to `https://maven.descoped.io/`, `X.Y.Z-SNAPSHOT` from `master` and `X.Y.Z-<branch>-SNAPSHOT` from a
-branch. Builds older than the newest are deleted after 14 days, and a branch SNAPSHOT 30 days after its last build, so
-depend on `X.Y.Z-SNAPSHOT`, never on a timestamped build. To use one, add the repository to your POM's `<repositories>`:
+publishes them to `https://maven.descoped.io/`, `X.Y.Z-SNAPSHOT` from `master` only. Builds older than the newest are
+deleted after 14 days, so depend on `X.Y.Z-SNAPSHOT`, never on a timestamped build. To use one, add the repository
+to your POM's `<repositories>`:
 
 ```xml
 <repository>
