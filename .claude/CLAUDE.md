@@ -64,9 +64,13 @@ decision, 2026-12-03). So a release that breaks anything says so in its `CHANGEL
   `SafeBuffersException` everywhere; configuration the provider reads (a CA file, say) is a `SecretManagerException`.
 - **Always the latest stable version** of every library, plugin and action. Pre-releases only on request. Old and
   outdated code and configuration is removed, not carried along.
-- **Publishing.** Releases only by the owner, or on his explicit word, to Maven Central, with `CHANGELOG.md`'s
-  section for the version merged first; CI never publishes to Central, and the `central` profile refuses a SNAPSHOT
-  version or dependency. SNAPSHOTs only from CI to maven.descoped.io. Never add
+- **Publishing.** Releases only on the owner's word ("release X.Y.Z" approves every step), to Maven Central, from
+  master only, by the `Release` workflow (`release.yml`: signed with the organization's release signing subkey,
+  published by the Portal itself), with `CHANGELOG.md`'s section for the version merged first; `ci.yml` never
+  publishes to Central, and the `central` profile refuses a SNAPSHOT version or dependency. Only artifacts users need
+  go to Central: every file counts against the namespace's monthly limit, so a module that is not a library (coverage,
+  tests, samples) is never in the bundle, and checksums are only the required MD5 and SHA-1. SNAPSHOTs only from CI on
+  master to maven.descoped.io (AWS CodeArtifact). Never add
   `<distributionManagement>`, and no AWS account ID or CodeArtifact endpoint in any public file (POM, workflow,
   deployed POM, CI log). Tags are `v<version>` from `v3.1.0` on; 3.0.0 and the modules' older tags
   (`secrets-client-api/2.0.3`) stay. How: [RELEASING.md](../RELEASING.md).
