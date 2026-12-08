@@ -9,7 +9,7 @@ order: 4
 The secrets client is one Maven reactor of named Java modules. Applications compile against one module, the API.
 Providers are separate modules that the API finds at runtime. Everything that touches a secret value, from the file
 or the network to the caller, works on guarded native memory from
-[safe-buffers](https://github.com/descoped/safe-buffers), a library of its own that also brings the TLS and the
+[safe-buffers](https://github.com/descoped/safe-buffers-project), a library of its own that also brings the TLS and the
 SHA-256 the network providers use.
 
 ## Modules
@@ -123,8 +123,8 @@ How an application uses them is described in [guarded memory](api.md#guarded-mem
 
 ### Guarded memory
 
-Guarded memory is safe-buffers'; its [usage](https://github.com/descoped/safe-buffers/blob/main/docs/usage.md) and
-[security model](https://github.com/descoped/safe-buffers/blob/main/docs/security.md) are the reference. In short:
+Guarded memory is safe-buffers'; its [usage](https://github.com/descoped/safe-buffers-project/blob/main/docs/usage.md) and
+[security model](https://github.com/descoped/safe-buffers-project/blob/main/docs/security.md) are the reference. In short:
 
 A `SecretMemory` is a pool of slabs. A `Secret` is a block in one slab. The pool takes a block from the first slab
 that has a free range large enough, and maps a new slab when none has. Blocks start at multiples of 16 bytes. A

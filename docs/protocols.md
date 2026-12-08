@@ -11,7 +11,7 @@ The network providers, [google-secret-manager](providers/google-secret-manager.m
 stack above the socket. The shared parts come from two places: HTTP/1.1, JSON and the encodings from the API module
 (`io.descoped.secrets.api.http`, exported only to the provider modules), and TLS through the system's OpenSSL 3
 (`io.descoped.safe.tls`) and SHA-256 and HMAC-SHA256 (`io.descoped.safe.crypto`) from
-[safe-buffers](https://github.com/descoped/safe-buffers). This page describes
+[safe-buffers](https://github.com/descoped/safe-buffers-project). This page describes
 what goes over the wire and where each byte is held on the way. Why secrets must stay off the Java heap is the topic
 of the [security model](security.md); guarded memory itself is described in
 [the API](api.md#guarded-memory-secretmemory-and-secret).

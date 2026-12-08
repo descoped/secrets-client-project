@@ -43,7 +43,7 @@ without a version.
 
 The BOM manages the secrets modules only. The modules have no third-party dependency. They have two Descoped ones,
 which come through the API module: [service-provider-api](https://github.com/descoped/service-provider-api), and
-[safe-buffers](https://github.com/descoped/safe-buffers) (guarded memory, TLS and SHA-256 through OpenSSL).
+[safe-buffers](https://github.com/descoped/safe-buffers-project) (guarded memory, TLS and SHA-256 through OpenSSL).
 
 ### safe-buffers, and other libraries that use it
 
