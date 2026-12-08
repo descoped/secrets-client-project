@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.GeneralSecurityException;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.zip.CRC32C;
@@ -154,14 +155,17 @@ class GoogleSecretManagerTlsTest {
 
     @Test
     void aMissingCaFileIsReportedWhenTheClientIsCreated() {
-        Map<String, String> configuration = Map.of(
-                "secrets.provider", "google-secret-manager",
-                "secrets.project-id", "test-project",
-                "secrets.credentials", "metadata",
-                "secrets.metadata-endpoint", "http://127.0.0.1:1",
-                "secrets.tls.ca-file", dir.resolve("missing.pem").toString());
-        SecretManagerException e = assertThrows(SecretManagerException.class,
-                () -> SecretManagerClient.create(configuration));
-        assertTrue(e.getMessage().contains("missing.pem"), e.getMessage());
+        // A file that does not exist, and a directory, which is readable but no CA file.
+        for (Path caFile : List.of(dir.resolve("missing.pem"), dir)) {
+            Map<String, String> configuration = Map.of(
+                    "secrets.provider", "google-secret-manager",
+                    "secrets.project-id", "test-project",
+                    "secrets.credentials", "metadata",
+                    "secrets.metadata-endpoint", "http://127.0.0.1:1",
+                    "secrets.tls.ca-file", caFile.toString());
+            SecretManagerException e = assertThrows(SecretManagerException.class,
+                    () -> SecretManagerClient.create(configuration), caFile.toString());
+            assertTrue(e.getMessage().contains(caFile.toString()), e.getMessage());
+        }
     }
 }

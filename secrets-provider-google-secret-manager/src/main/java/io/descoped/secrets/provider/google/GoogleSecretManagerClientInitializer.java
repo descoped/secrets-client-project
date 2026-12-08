@@ -223,7 +223,7 @@ public final class GoogleSecretManagerClientInitializer implements SecretManager
     private static TlsContext tlsContext(String caFile) {
         Path path = caFile == null ? null : Path.of(caFile);
         // The CA file is configuration, so a missing one is the provider's error; OpenSSL's own stay safe-buffers'.
-        if (path != null && !Files.isReadable(path)) {
+        if (path != null && !(Files.isRegularFile(path) && Files.isReadable(path))) {
             throw new SecretManagerException("Cannot read the CA file " + path);
         }
         return TlsContext.create(path);
