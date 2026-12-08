@@ -14,8 +14,10 @@ process is in the [security model](security.md).
 
 Everything the library does happens inside the application's JVM. There is no agent, sidecar or daemon of its own.
 
-- The **API module** (`io.descoped.secrets.api`) holds `SecretManagerClient`, guarded memory, and the HTTP/1.1
-  client, JSON reader, codecs, TLS and SHA-256 that the network providers use.
+- The **API module** (`io.descoped.secrets.api`) holds `SecretManagerClient` and the HTTP/1.1 client, JSON reader
+  and codecs that the network providers use.
+- **safe-buffers** (`io.descoped.safe`), which the API module requires, holds guarded memory and the TLS and SHA-256
+  the network providers use. It is the only module that makes native calls.
 - One or more **providers** are on the module path or the class path. `SecretManagerClient.create` picks one by the
   `secrets.provider` key, so one process can hold clients of several providers at once.
 - **OpenSSL 3** is loaded from the system by the Foreign Function & Memory API: `libssl.so.3` and `libcrypto.so.3` on
@@ -28,7 +30,7 @@ Everything the library does happens inside the application's JVM. There is no ag
 flowchart LR
     subgraph JVM["Application JVM"]
         App["Application code"]
-        API["API module: SecretManagerClient, guarded memory, HTTP, TLS"]
+        API["API module: SecretManagerClient, HTTP; safe-buffers: guarded memory, TLS"]
         Providers["Providers: google, aws, mounted, safe-configuration"]
         App --> API
         API --> Providers

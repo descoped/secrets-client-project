@@ -19,10 +19,10 @@ These hold in every environment except a test that turns guarded memory off.
 Need | Why | How
 ---|---|---
 Java 25 | the library is compiled for Java 25 | a Java 25 JRE in the image
-Native access | guarded memory calls the C library; without it, `create` refuses | `java --enable-native-access=io.descoped.secrets.api` on the module path, `--enable-native-access=ALL-UNNAMED` on the class path
+Native access | guarded memory calls the C library; without it, `create` refuses | `java --enable-native-access=io.descoped.safe` on the module path, `--enable-native-access=ALL-UNNAMED` on the class path
 Linux or macOS, x86_64 or aarch64 | guarded memory refuses elsewhere | any Linux base image
 OpenSSL 3 | TLS for both network providers, and SigV4 signing for AWS | Debian and Ubuntu: `libssl3` (`libssl3t64` on Ubuntu 24.04); macOS: `brew install openssl@3`
-A locked-memory limit that fits the secrets | values are locked with `mlock`; a limit too low fails with "Cannot lock" | `ulimit -l`, `docker run --ulimit memlock=...`, an ECS task's `ulimits`
+A locked-memory limit that fits the secrets | values are locked with `mlock`; a limit too low fails with "Cannot lock". The limit is the process's, shared with every other library on safe-buffers ([details](getting-started.md#safe-buffers-and-other-libraries-that-use-it)) | `ulimit -l`, `docker run --ulimit memlock=...`, an ECS task's `ulimits`
 A seccomp profile that allows the memory calls | if the platform filters system calls | [the list](security.md#what-the-platform-must-provide)
 
 The file-based providers, `safe-configuration` and `mounted`, do not load OpenSSL. The Google provider loads it
@@ -96,11 +96,11 @@ COPY target/app.jar /app/app.jar
 ENTRYPOINT ["java", "--enable-native-access=ALL-UNNAMED", "-jar", "/app/app.jar"]
 ```
 
-On the module path, name the API module instead:
+On the module path, name safe-buffers' module, the one that makes the native calls, instead:
 
 ```dockerfile
 COPY target/modules/ /app/modules/
-ENTRYPOINT ["java", "--enable-native-access=io.descoped.secrets.api", \
+ENTRYPOINT ["java", "--enable-native-access=io.descoped.safe", \
             "--module-path", "/app/modules", "--module", "com.example.app/com.example.app.Main"]
 ```
 
@@ -230,7 +230,7 @@ the identity the platform uses to fetch the secrets does. The details are on the
 Cloud Run's second-generation execution environment has passed the live tests with guarded memory locked as by
 default and `memfd_secret` in use. Kubernetes has no pod field for the locked-memory limit: it comes from the
 container runtime on the node. If a client fails with "Cannot lock" on GKE, raise the limit in the runtime's
-configuration or, accepting swap as a leak path, set `secrets.memory.lock=preferred`.
+configuration or, accepting swap as a leak path, set `safe.memory.lock=preferred`.
 
 ## AWS: ECS, EC2 and EKS
 
@@ -342,7 +342,7 @@ What this costs: the role's keys are on the heap, outside the library's guarante
 client still copies them into guarded memory for signing, and secret values still never reach the heap. A heap dump
 of the function would hold the keys but not the values. Lambda has not been among the platforms verified. The JVM
 still needs the native-access flag, so use a container image whose entrypoint passes it, as above. If the function
-fails with "Cannot lock", `secrets.memory.lock=preferred` runs it with unlocked memory, which is logged once.
+fails with "Cannot lock", `safe.memory.lock=preferred` runs it with unlocked memory, which is logged once.
 
 ## Tests
 
@@ -360,14 +360,14 @@ void readsTheDatabasePassword() throws IOException {
     try (SecretManagerClient client = SecretManagerClient.create(Map.of(
             "secrets.provider", "safe-configuration",
             "secrets.property-resource-path", file.toString(),
-            "secrets.memory.guard", "off"));
+            "safe.memory.guard", "off"));
          Secret password = client.read("db.password")) {
         assertEquals("not-a-real-secret", password.withChars(String::new));
     }
 }
 ```
 
-`secrets.memory.guard=off` gives plain off-heap memory: no guard pages, no locking, no access control, and no
+`safe.memory.guard=off` gives plain off-heap memory: no guard pages, no locking, no access control, and no
 native access needed. It is meant for tests only. To test with guarded memory as in production, leave the key out
 and give the test JVM the flag, for example through Surefire's `argLine`:
 
@@ -381,7 +381,7 @@ and give the test JVM the flag, for example through Surefire's `argLine`:
 </plugin>
 ```
 
-Use `--enable-native-access=io.descoped.secrets.api` instead when the tests run on the module path. Every provider
+Use `--enable-native-access=io.descoped.safe` instead when the tests run on the module path. Every provider
 follows the same contract ([The API](api.md#the-contract)), so a test against `safe-configuration` exercises the
 same error handling the application meets in production.
 
@@ -398,4 +398,4 @@ ECS, EKS Pod Identity | `aws-secrets-manager` | `secrets.region`, `secrets.crede
 EC2 | `aws-secrets-manager` | `secrets.region`, `secrets.credentials=instance` | temporary keys
 EKS with the CSI driver | `mounted` | `secrets.mounted.directory` | none
 Lambda | `aws-secrets-manager` | `secrets.credentials=environment` | the role's keys, also on the heap
-Tests | `safe-configuration` | a `@TempDir` file, `secrets.memory.guard=off` | none
+Tests | `safe-configuration` | a `@TempDir` file, `safe.memory.guard=off` | none

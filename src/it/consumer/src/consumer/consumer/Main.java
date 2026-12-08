@@ -1,9 +1,10 @@
 package consumer;
 
-import io.descoped.secrets.api.Secret;
+import io.descoped.safe.SafeBuffersException;
+import io.descoped.safe.Secret;
+import io.descoped.safe.SecretMemory;
 import io.descoped.secrets.api.SecretManagerClient;
 import io.descoped.secrets.api.SecretManagerException;
-import io.descoped.secrets.api.SecretMemory;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -105,7 +106,7 @@ public final class Main {
                 "secrets.provider", "mounted",
                 "secrets.mounted.directory", System.getProperty("java.io.tmpdir")))) {
             fail(mode + ": a client started without native access (" + client.getClass().getSimpleName() + ")");
-        } catch (SecretManagerException e) {
+        } catch (SafeBuffersException e) {
             if (!String.valueOf(e.getMessage()).startsWith("Guarded memory needs native access")) {
                 fail(mode + ": " + e);
             }

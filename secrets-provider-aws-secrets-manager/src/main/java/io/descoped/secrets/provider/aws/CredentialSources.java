@@ -1,8 +1,8 @@
 package io.descoped.secrets.provider.aws;
 
-import io.descoped.secrets.api.SecretMemory;
+import io.descoped.safe.SecretMemory;
+import io.descoped.safe.tls.TlsContext;
 import io.descoped.secrets.api.http.Http;
-import io.descoped.secrets.api.tls.TlsContext;
 
 import java.io.IOException;
 import java.net.InetAddress;

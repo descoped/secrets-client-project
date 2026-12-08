@@ -1,14 +1,14 @@
 package io.descoped.secrets.provider.aws;
 
-import io.descoped.secrets.api.Secret;
+import io.descoped.safe.Secret;
+import io.descoped.safe.SecretMemory;
+import io.descoped.safe.tls.TlsContext;
 import io.descoped.secrets.api.SecretManagerClient;
 import io.descoped.secrets.api.SecretManagerException;
-import io.descoped.secrets.api.SecretMemory;
 import io.descoped.secrets.api.SecretNotFoundException;
 import io.descoped.secrets.api.http.Codec;
 import io.descoped.secrets.api.http.Http;
 import io.descoped.secrets.api.http.Json;
-import io.descoped.secrets.api.tls.TlsContext;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;

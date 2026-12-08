@@ -8,7 +8,7 @@ open module io.descoped.secrets.provider.google.test {
     // Exports nothing, and the tests still reach it only through ServiceLoader: required so that an IDE, which puts on
     // the module path only what this module reaches, runs the provider as a named module, as Maven does.
     requires io.descoped.secrets.provider.google;
-    requires io.descoped.secrets.test.support;
+    requires io.descoped.safe.test.support;
     requires org.junit.jupiter.api;
     requires jdk.httpserver;
     // The live test's cleanup only.

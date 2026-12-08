@@ -24,10 +24,10 @@ Key | Description
 ---|---
 `secrets.provider` | `safe-configuration` (required)
 `secrets.property-resource-path` | path of the secrets file (required); it must exist
-`secrets.memory.guard`, `secrets.memory.lock` | the guarded memory, see [the API](../api.md#guarded-memory-secretmemory-and-secret)
+`safe.memory.guard`, `safe.memory.lock` | the guarded memory, see [the API](../api.md#guarded-memory-secretmemory-and-secret)
 
-The JVM needs `--enable-native-access=io.descoped.secrets.api` (`ALL-UNNAMED` on the class path), or
-`secrets.memory.guard=off` (tests only).
+The JVM needs `--enable-native-access=io.descoped.safe` (`ALL-UNNAMED` on the class path), or
+`safe.memory.guard=off` (tests only).
 
 ```java
 SecretManagerClient client = SecretManagerClient.create(Map.of(

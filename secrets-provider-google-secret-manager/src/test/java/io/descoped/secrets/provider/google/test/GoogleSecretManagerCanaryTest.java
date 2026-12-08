@@ -1,7 +1,7 @@
 package io.descoped.secrets.provider.google.test;
 
+import io.descoped.safe.test.support.HeapCanary;
 import io.descoped.secrets.provider.google.test.FakeGoogle.Response;
-import io.descoped.secrets.test.support.HeapCanary;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
