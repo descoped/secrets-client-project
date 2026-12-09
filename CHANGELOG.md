@@ -10,7 +10,7 @@ breaks anything says so here, and the migration guide has a section for it.
 
 ## 3.2.0
 
-Not released yet. Guarded memory, TLS and SHA-256/HMAC-SHA256 moved out of the API module into
+Released 2026-12-09. Guarded memory, TLS and SHA-256/HMAC-SHA256 moved out of the API module into
 [safe-buffers](https://github.com/descoped/safe-buffers-project), a library of their own that the API module requires. They
 work as before; their package, the JVM flag, their configuration keys and their exception changed. A breaking
 release: see
