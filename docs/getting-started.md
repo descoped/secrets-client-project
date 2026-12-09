@@ -9,8 +9,8 @@ order: 2
 ## Dependencies
 
 All modules share one version, aligned by the BOM `secrets-client-bom`. Import it, compile against the API, and add
-the providers you use at runtime. These pages describe 3.1, on Maven Central; 3.0.0 has the earlier API
-([what changed](migrating.md)).
+the providers you use at runtime. These pages describe 3.2, on Maven Central; 3.1.0 has guarded memory in the API
+module itself, and 3.0.0 the earlier API ([what changed](migrating.md)).
 
 ```xml
 <dependencyManagement>
@@ -18,7 +18,7 @@ the providers you use at runtime. These pages describe 3.1, on Maven Central; 3.
         <dependency>
             <groupId>io.descoped.secrets</groupId>
             <artifactId>secrets-client-bom</artifactId>
-            <version>3.1.0</version>
+            <version>3.2.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -38,7 +38,7 @@ the providers you use at runtime. These pages describe 3.1, on Maven Central; 3.
 </dependencies>
 ```
 
-Gradle: `implementation(platform("io.descoped.secrets:secrets-client-bom:3.1.0"))`, then the modules
+Gradle: `implementation(platform("io.descoped.secrets:secrets-client-bom:3.2.0"))`, then the modules
 without a version.
 
 The BOM manages the secrets modules only. The modules have no third-party dependency. They have two Descoped ones,

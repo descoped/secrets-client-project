@@ -30,12 +30,12 @@ Add the API, and the provider you use at runtime:
 <dependency>
     <groupId>io.descoped.secrets</groupId>
     <artifactId>secrets-client-api</artifactId>
-    <version>3.1.0</version>
+    <version>3.2.0</version>
 </dependency>
 <dependency>
     <groupId>io.descoped.secrets</groupId>
     <artifactId>secrets-provider-google-secret-manager</artifactId>
-    <version>3.1.0</version>
+    <version>3.2.0</version>
     <scope>runtime</scope>
 </dependency>
 ```
