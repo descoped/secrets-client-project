@@ -32,7 +32,7 @@ on:
         options: [central, github-release]
         default: central
       dry_run:
-        description: Build and sign the Central bundle from master only; upload and publish nothing
+        description: Build, sign and check the Central bundle from master only; upload and publish nothing
         type: boolean
         default: false
 
@@ -161,13 +161,23 @@ jobs:
           unset CENTRAL_TOKEN_USER CENTRAL_TOKEN_PASSWORD
           trap 'rm -f "$headers"' EXIT
           api=https://central.sonatype.com/api/v1/publisher
-          id="$(curl --silent --show-error --fail-with-body --header @"$headers" \
-            --form "bundle=@$RUNNER_TEMP/central-bundle.zip;type=application/octet-stream" \
-            "$api/upload?publishingType=AUTOMATIC&name=secrets-client-$VERSION")"
-          [[ "$id" =~ ^[0-9a-f-]{36}$ ]] || { echo "::error::The Portal answered the upload with no deployment id"; exit 1; }
+          # Run once per version, so the Portal's reason for a refusal is printed (its body holds no secret: the token
+          # is only in the request's header). Never retried: a second upload would count against the file budget.
+          if ! id="$(curl --silent --show-error --fail-with-body --header @"$headers" \
+              --form "bundle=@$RUNNER_TEMP/central-bundle.zip;type=application/octet-stream" \
+              "$api/upload?publishingType=AUTOMATIC&name=secrets-client-$VERSION")"; then
+            echo "::error::The upload failed: $id"
+            exit 1
+          fi
+          [[ "$id" =~ ^[0-9a-f-]{36}$ ]] || { echo "::error::The Portal answered the upload with no deployment id: $id"; exit 1; }
           echo "Deployment $id"
           for _ in $(seq 1 180); do
-            status="$(curl --silent --show-error --fail-with-body --request POST --header @"$headers" "$api/status?id=$id")"
+            # Asking for the status changes nothing, so a passing network or server error is retried
+            if ! status="$(curl --silent --show-error --fail-with-body --retry 3 --retry-all-errors --request POST \
+                --header @"$headers" "$api/status?id=$id")"; then
+              echo "::error::The status of deployment $id could not be read ($status): look at it in the Central Portal; it carries on there"
+              exit 1
+            fi
             state="$(jq -r .deploymentState <<< "$status")"
             case "$state" in
               PUBLISHING|PUBLISHED) echo "Validated: $state; Central publishes it by itself"; exit 0 ;;

@@ -114,7 +114,7 @@ release-rollback: _jdk
 release-central version:
     just _release-run {{version}} central
 
-# The Release workflow's dry run: builds and signs master's bundle at <version>, uploads nothing; follows the run
+# The Release workflow's dry run: builds, signs and checks master's bundle at <version>, uploads nothing; follows the run
 release-dry-run version:
     just _release-run {{version}} central --ref master -f dry_run=true
 
