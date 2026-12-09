@@ -22,7 +22,7 @@ A release is these things, in this order:
    the BOM `secrets-client-bom`, `secrets-client-api`, and the providers `secrets-provider-safe-configuration`,
    `secrets-provider-google-secret-manager`, `secrets-provider-mounted` and `secrets-provider-aws-secrets-manager`.
    `secrets-coverage` is never published (`skipPublishing`). All modules share one version. The `Release` workflow
-   signs them with the release signing subkey, uploads them and lets the Portal publish them.
+   signs them with the release signing subkey, checks the bundle, uploads it and lets the Portal publish it.
 2. **The GitHub release** for the tag `v<version>`, for example `v3.2.0`, with the version's section of
    `CHANGELOG.md` as its notes. A second run of the `Release` workflow (step `github-release`) publishes it once the
    version is on Central.
@@ -52,7 +52,8 @@ older tags carry their module's name (`secrets-client-api/2.0.3`); those tags st
   run names too: change both when the key changes), `CENTRAL_TOKEN_USER` and `CENTRAL_TOKEN_PASSWORD` (the Central
   Portal token). The workflow runs only from master, and releases only a tag in master's history. A
   dry run checks them without uploading: `just release-dry-run <version>` (`gh workflow run release.yml --ref master
-  -f version=<version> -f dry_run=true`); it reports 88 files, 22 signatures and `Good signature`.
+  -f version=<version> -f dry_run=true`). It builds, signs and checks the bundle as a release does, and reports "The
+  bundle holds 7 modules (5 jar, 2 pom) in 88 files, signed" and `Good signature`; it never gets the Portal token.
 - The Portal's Usage Center (Publishing Settings) has room this month: a release costs 7 of the namespace's
   releases and 88 of its files (each jar module: the jar, sources, Javadoc and POM, each with a signature, an MD5 and
   a SHA-1, 16 files; each `pom` module 4). Read the namespace's row under "Usage by Namespace": it has the
@@ -81,11 +82,18 @@ just release-central 3.2.0
 ```
 
 It runs the `Release` workflow (`.github/workflows/release.yml`) and follows the run. The workflow checks out the tag
-`v3.2.0` and builds it on the JDK of its `.java-version` with the profiles `central` and `sign`, without tests: every
-artifact is signed with the release signing subkey, and the bundle (88 files) is uploaded to the Central Portal. The
-job waits until the Portal has validated it, a few minutes, so a rejected bundle fails the run. The Portal then
-publishes it by itself (`autoPublish`), in 10 to 60 minutes, with no runner waiting. Publishing is final: a version on
-Central can never be changed or removed. A version already on Central is not uploaded again.
+`v3.2.0` and builds it on the JDK of its `.java-version` with the profiles `central` and `sign`, without tests and
+without an upload (`-DskipUpload=true`): every artifact is signed with the release signing subkey. It then checks the
+bundle with `.github/scripts/check-central-bundle.sh`: exactly the seven modules at the version, each file with its
+MD5, SHA-1 and signature, 88 files and nothing else, so a module or a file more never reaches Central. It verifies a
+signature against the owner's public key on `keys.openpgp.org`, and uploads that very bundle with the Portal's
+publisher API (`publishingType=AUTOMATIC`); Maven never gets the Portal token. The job waits until the Portal has
+validated it, a few minutes, so a rejected bundle fails the run. The Portal then publishes it by itself, in 10 to 60
+minutes, with no runner waiting. Publishing is final: a version on Central can never be changed or removed. A version
+already on Central is not uploaded again.
+
+A module added to or removed from the list in `check-central-bundle.sh` changes what a release costs: the owner's
+decision.
 
 The build is reproducible (`project.build.outputTimestamp`): the jars are the bytes a rebuild of the tag on JDK 25
 gives.
@@ -112,6 +120,10 @@ just release-snapshot
 ## If something goes wrong
 
 - **`release:prepare` fails before it pushes**: `just release-rollback`, fix, and prepare again.
+- **The bundle check fails** ("does not hold the published modules", with a diff): nothing was uploaded. A file more
+  or less, such as a classifier a plugin update attaches or a new module, is fixed in the build, or, for a module
+  that should be published, added to `check-central-bundle.sh` on the owner's word; then release a new version, since
+  the tag's code is fixed. "The bundle is not signed": the `sign` profile or the key did not take effect.
 - **The upload fails, or the Portal rejects the deployment**: never just run it again; every upload may count
   against the monthly file count. First look in the Portal under Deployments: is there a deployment for the version,
   and in what state? Find the cause and fix it, drop a failed deployment, then run step 2 again. A `401` means the

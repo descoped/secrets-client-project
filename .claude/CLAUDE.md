@@ -126,8 +126,8 @@ just checks|wait|review|sonar <pr>  # a pull request's checks, waiting for them,
 just ci-log <run>                # the failing lines of a CI run
 just release-prepare <v> <next>  # release, only on the owner's word: tag v<v>, push (RELEASING.md step 1)
 just release-rollback            # undo a release-prepare that failed before it pushed
-just release-central <v>         # the Release workflow signs the tag and uploads it; the Portal publishes it (step 2)
-just release-dry-run <v>         # the Release workflow's dry run from master: builds and signs, uploads nothing
+just release-central <v>         # the Release workflow signs and checks the tag's bundle and uploads it; the Portal publishes it (step 2)
+just release-dry-run <v>         # the Release workflow's dry run from master: builds, signs and checks, uploads nothing
 just central <v> [minutes]       # whether <v> is on Maven Central yet, waiting up to [minutes]
 just release-github <v>          # the GitHub release from CHANGELOG.md (step 3)
 just release-snapshot            # CI on master by hand: the next SNAPSHOT after a release (step 4)
