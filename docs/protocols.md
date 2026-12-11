@@ -36,16 +36,27 @@ when the client is created. No proxy is used: connections go straight to the end
 TLS is done by the system's OpenSSL 3, called through the Foreign Function & Memory API. The JDK's `SSLEngine` is not
 used, because it copies plaintext through heap arrays. Nothing is bundled: on Linux the library is `libssl.so.3`
 with `libcrypto.so.3`, on macOS Homebrew's `openssl@3` (under `/opt/homebrew` or `/usr/local`). Other operating
-systems, and an OpenSSL older than 3.0, are refused; when the library is not found, the message says what to install.
-OpenSSL is loaded only when a client reaches something over https, or signs AWS requests.
+systems, an OpenSSL older than 3.0, and OpenSSL 4 are refused; when the library is not found, the message says what
+to install. OpenSSL is loaded only when a client reaches something over https, or signs AWS requests. Then
+safe-buffers proves once per process, with self-tests on known answers, what the platform's OpenSSL can do, and logs
+it once at INFO (logger `io.descoped.safe.crypto.Capability`: the OpenSSL version and what is available), with a
+WARNING for anything missing that the version should have. An operation whose algorithm is not available is refused
+before it starts, with a `SafeBuffersException` that says why.
 
 ### Settings
 
 One TLS context is created per client, and one session per connection. The context sets:
 
 - **Versions**: TLS 1.2 at least, TLS 1.3 at most.
-- **TLS 1.3 suites**: `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`.
-- **TLS 1.2 ciphers**: `ECDHE+AESGCM:ECDHE+CHACHA20`, so ECDHE key exchange with AES-GCM or ChaCha20-Poly1305 only.
+- **TLS 1.3 suites**: `TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`, `TLS_AES_128_GCM_SHA256`, in that
+  order.
+- **TLS 1.2 ciphers**: `ECDHE+AESGCM+AES256:ECDHE+CHACHA20:ECDHE+AESGCM+AES128`, so ECDHE key exchange with AES-GCM
+  or ChaCha20-Poly1305 only, 256-bit keys first.
+- **Key exchange**: safe-buffers' default (`PREFER_HYBRID`). On OpenSSL 3.5 or later, the hybrid post-quantum groups
+  X25519MLKEM768 and SecP384r1MLKEM1024 first (each only where its self-test passed), then the elliptic curves X25519
+  and P-256, then X448, P-384 and P-521; the first message carries key shares for X25519MLKEM768 and X25519. On an
+  older OpenSSL, the elliptic curves X25519, P-256, X448, P-521 and P-384. No finite-field DHE. A server without a
+  hybrid is still reached, over an elliptic curve.
 - **Options**: `SSL_OP_CLEANSE_PLAINTEXT` (OpenSSL clears decrypted data from its buffers once it is handed over,
   and when the session is freed), `SSL_OP_NO_COMPRESSION` and `SSL_OP_NO_RENEGOTIATION`.
 - **Session mode**: `SSL_MODE_RELEASE_BUFFERS`, so record buffers are freed while idle instead of holding plaintext.

@@ -1,10 +1,28 @@
 ---
 title: Migrating
-description: Move to 3.2 from 3.1, to 3.1 from 3.0, from 2.x, or from the 0.x versions of the secrets client.
+description: Move to 3.2.1 from 3.2.0, to 3.2 from 3.1, to 3.1 from 3.0, from 2.x, or from the 0.x versions of the secrets client.
 order: 11
 ---
 
 # Migrating
+
+## Migrating from 3.2.0 to 3.2.1
+
+The secrets client's API, configuration and exceptions are unchanged. It is built and tested on safe-buffers 0.3.0
+(3.2.0: 0.1.0), and safe-buffers 0.2.0 and 0.3.0 each break something of 0.1.0
+([its CHANGELOG](https://github.com/descoped/safe-buffers-project/blob/main/CHANGELOG.md), "Breaking"):
+
+- **If you pin safe-buffers** ([Getting started](getting-started.md#safe-buffers-and-other-libraries-that-use-it)),
+  change the pin to 0.3.0.
+- **If your own code uses safe-buffers**, check it against those sections: `SigningKey.Type`, `SignatureAlgorithm`,
+  `TlsContext.KeyExchange` and `Capability` have new constants, so a switch over one of them without a `default` no
+  longer compiles; an EC key on P-384 is read where 0.1.0 refused it; and some messages changed.
+- **What you may notice at runtime**: the first time OpenSSL is used (a client reaching something over https, or
+  signing AWS requests), safe-buffers runs its self-tests once and logs what the platform's OpenSSL can do at INFO
+  ([Protocols](protocols.md#tls)). An operation whose algorithm the platform's OpenSSL lacks is refused before it
+  starts, still with a `SafeBuffersException`. On Linux without OpenSSL 3, the message now ends "OpenSSL 4
+  (libssl.so.4) is not supported". TLS 1.3 also offers the hybrid post-quantum SecP384r1MLKEM1024 on OpenSSL 3.5 or
+  later ([Protocols](protocols.md#settings)).
 
 ## Migrating from 3.1 to 3.2
 
