@@ -14,6 +14,13 @@
       "automerge": true
     },
     {
+      "description": "safe-buffers moves only with a CHANGELOG section that names the version, and a migration section when it changes anything for users (.claude/CLAUDE.md): never automerged, so its PR is finished by hand",
+      "matchPackageNames": [
+        "io.descoped.safe:**"
+      ],
+      "automerge": false
+    },
+    {
       "description": "The site's pnpm installs nothing published less than a day ago (minimumReleaseAge in site/pnpm-workspace.yaml), so a PR opened sooner fails the Pages build: change both together. krantho is excluded there and here: its releases are used the day they come out. A list of only negated patterns matches every other package; Renovate refuses * next to other patterns",
       "matchManagers": [
         "npm"
