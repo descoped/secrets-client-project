@@ -1,15 +1,15 @@
 ---
 title: Migrating
-description: Move to 3.2.1 from 3.2.0, to 3.2 from 3.1, to 3.1 from 3.0, from 2.x, or from the 0.x versions of the secrets client.
+description: Move to 3.3 from 3.2, to 3.2 from 3.1, to 3.1 from 3.0, from 2.x, or from the 0.x versions of the secrets client.
 order: 11
 ---
 
 # Migrating
 
-## Migrating from 3.2.0 to 3.2.1
+## Migrating from 3.2 to 3.3
 
-The secrets client's API, configuration and exceptions are unchanged. It is built and tested on safe-buffers 0.3.0
-(3.2.0: 0.1.0), and safe-buffers 0.2.0 and 0.3.0 each break something of 0.1.0
+The secrets client's API, configuration and exceptions are unchanged. 3.3 is built and tested on safe-buffers 0.3.0
+(3.2: 0.1.0), and safe-buffers 0.2.0 and 0.3.0 each break something of 0.1.0
 ([its CHANGELOG](https://github.com/descoped/safe-buffers-project/blob/main/CHANGELOG.md), "Breaking"):
 
 - **If you pin safe-buffers** ([Getting started](getting-started.md#safe-buffers-and-other-libraries-that-use-it)),
