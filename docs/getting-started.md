@@ -83,8 +83,10 @@ client takes responsibility for, and what it leaves to the application:
   names is not tested with it.
 - **Locked memory is shared.** The locked-memory limit (`RLIMIT_MEMLOCK`) is the process's, and every `SecretMemory`
   counts against it, whichever library created it: each client locks at least one slab when it is created, plus the
-  secrets it holds. Size the limit for every client and every other library that uses safe-buffers in the process,
-  or set `safe.memory.lock=preferred` to accept swap. Neither the secrets client nor safe-buffers changes the limit.
+  secrets it holds. While a provider reads a file (a mounted secret, the local file, a credentials or token file), it
+  briefly holds two to three times its content, plus a buffer of up to 64 KiB where `memfd_secret` is in use. Size
+  the limit for every client and every other library that uses safe-buffers in the process, or set
+  `safe.memory.lock=preferred` to accept swap. Neither the secrets client nor safe-buffers changes the limit.
 - **Native access** is one flag for all of them: `--enable-native-access=io.descoped.safe` on the module path,
   `--enable-native-access=ALL-UNNAMED` on the class path.
 
