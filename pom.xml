@@ -6,7 +6,7 @@
     <!-- Parent and aggregator of every module. All modules share this version and are released together. -->
     <groupId>io.descoped.secrets</groupId>
     <artifactId>secrets-client-project</artifactId>
-    <version>3.2.1-SNAPSHOT</version>
+    <version>3.3.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>Secrets Client Project</name>
@@ -309,7 +309,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-source-plugin</artifactId>
-                    <version>3.4.0</version>
+                    <version>3.5.0</version>
                 </plugin>
 
                 <plugin>
@@ -358,11 +358,12 @@
                                 <requireJavaVersion>
                                     <version>${java.version}</version>
                                 </requireJavaVersion>
-                                <!-- central-publishing-maven-plugin does not work on Maven 4 (Central's
-                                     documentation). The upper bound 4.0.0-alpha also refuses Maven 4's alphas, betas
-                                     and release candidates, which [,4) lets through. -->
+                                <!-- maven-source-plugin 3.5 needs Maven 3.9.0 or later. central-publishing-maven-plugin
+                                     does not work on Maven 4 (Central's documentation). The upper bound 4.0.0-alpha
+                                     also refuses Maven 4's alphas, betas and release candidates, which [,4) lets
+                                     through. -->
                                 <requireMavenVersion>
-                                    <version>[3.6.3,4.0.0-alpha)</version>
+                                    <version>[3.9.0,4.0.0-alpha)</version>
                                 </requireMavenVersion>
                             </rules>
                         </configuration>

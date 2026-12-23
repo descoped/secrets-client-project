@@ -8,19 +8,23 @@
 All notable changes. All modules share one version. Versions do not follow semantic versioning: a release that
 breaks anything says so here, and the migration guide has a section for it.
 
-## 3.2.1
+## 3.3.0
 
-safe-buffers 0.3.0. The secrets client's API, configuration and exceptions are unchanged; an application that pins
-safe-buffers, or uses it directly, has something to do: see
-[Migrating from 3.2.0](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-320-to-321).
+Released 2026-12-23. Built on safe-buffers 0.3.0, with post-quantum TLS that also offers ML-KEM-1024. The secrets
+client's own API, configuration and exceptions are unchanged. safe-buffers' API comes with the client
+(`requires transitive`), and its 0.2.0 and 0.3.0 break parts of it, so an application that pins safe-buffers, or
+uses it directly, has something to do: see
+[Migrating from 3.2](https://github.com/descoped/secrets-client-project/blob/master/docs/migrating.md#migrating-from-32-to-33).
 
 ### Changed
 
 - Built and tested on safe-buffers 0.3.0 (was 0.1.0). Pin that version if another library in your application uses
   safe-buffers too. Its 0.2.0 and 0.3.0 add new enum constants and change some messages
   ([safe-buffers' CHANGELOG](https://github.com/descoped/safe-buffers-project/blob/main/CHANGELOG.md)).
-- The first time OpenSSL is used, safe-buffers proves with self-tests what the platform's OpenSSL can do and logs it
-  once at INFO; an operation whose algorithm is missing is refused before it starts, with a `SafeBuffersException`.
+- When OpenSSL is first loaded, usually as the first client with an https endpoint is created, safe-buffers proves
+  with self-tests what the platform's OpenSSL can do and logs it once at INFO. A platform without TLS fails when the
+  client is created, and an operation whose algorithm is missing is refused before it starts, with a
+  `SafeBuffersException`.
 - TLS 1.3 offers the hybrid post-quantum SecP384r1MLKEM1024 after X25519MLKEM768, on OpenSSL 3.5 or later.
 - [Protocols](https://github.com/descoped/secrets-client-project/blob/master/docs/protocols.md#settings) lists the
   TLS settings as they are: the TLS 1.3 suites and TLS 1.2 ciphers with 256-bit keys first (as in safe-buffers
