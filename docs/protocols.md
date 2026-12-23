@@ -37,11 +37,12 @@ TLS is done by the system's OpenSSL 3, called through the Foreign Function & Mem
 used, because it copies plaintext through heap arrays. Nothing is bundled: on Linux the library is `libssl.so.3`
 with `libcrypto.so.3`, on macOS Homebrew's `openssl@3` (under `/opt/homebrew` or `/usr/local`). Other operating
 systems, an OpenSSL older than 3.0, and OpenSSL 4 are refused; when the library is not found, the message says what
-to install. OpenSSL is loaded only when a client reaches something over https, or signs AWS requests. Then
-safe-buffers proves once per process, with self-tests on known answers, what the platform's OpenSSL can do, and logs
-it once at INFO (logger `io.descoped.safe.crypto.Capability`: the OpenSSL version and what is available), with a
-WARNING for anything missing that the version should have. An operation whose algorithm is not available is refused
-before it starts, with a `SafeBuffersException` that says why.
+to install. OpenSSL is loaded when a client is created with an https endpoint (every Google and AWS client in
+production), or when an AWS client first signs a request. Then, once per process, safe-buffers proves with
+self-tests on known answers what the platform's OpenSSL can do, and logs the result once at INFO (logger
+`io.descoped.safe.crypto.Capability`: the OpenSSL version and what is available), with a WARNING for anything
+missing that the version should have. A platform without TLS fails when the client is created; an operation whose
+algorithm is not available is refused before it starts. Both throw a `SafeBuffersException` that says why.
 
 ### Settings
 
@@ -57,11 +58,20 @@ One TLS context is created per client, and one session per connection. The conte
   and P-256, then X448, P-384 and P-521; the first message carries key shares for X25519MLKEM768 and X25519. On an
   older OpenSSL, the elliptic curves X25519, P-256, X448, P-521 and P-384. No finite-field DHE. A server without a
   hybrid is still reached, over an elliptic curve.
+- **Security level**: OpenSSL's security level at least 2 (112 bits: RSA keys of 2048 bits or more, EC keys of 224
+  bits or more, no SHA-1 signatures); a system configured higher keeps its own.
 - **Options**: `SSL_OP_CLEANSE_PLAINTEXT` (OpenSSL clears decrypted data from its buffers once it is handed over,
   and when the session is freed), `SSL_OP_NO_COMPRESSION` and `SSL_OP_NO_RENEGOTIATION`.
 - **Session mode**: `SSL_MODE_RELEASE_BUFFERS`, so record buffers are freed while idle instead of holding plaintext.
 - **Peer verification**: `SSL_VERIFY_PEER`. The trusted roots are OpenSSL's default locations, or, when the provider
   is given `secrets.tls.ca-file`, only the certificates in that PEM file. `javax.net.ssl.trustStore` does not apply.
+
+safe-buffers sets all of these itself, so the system's OpenSSL configuration does not change them, except to raise
+the security level. Where OpenSSL's FIPS provider is its only provider (an `openssl.cnf` that activates it with
+`default_properties = fips=yes`), TLS offers only what that provider has: no X25519 or X448 and no
+ChaCha20-Poly1305. A server is then reached over AES-GCM with a NIST curve or a hybrid
+([safe-buffers' compatibility](https://github.com/descoped/safe-buffers-project/blob/main/docs/compatibility.md#with-openssls-fips-provider)).
+This is not a FIPS 140 claim.
 
 ### Certificate and host checks
 
