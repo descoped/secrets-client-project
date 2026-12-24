@@ -193,10 +193,10 @@ importers:
         version: 1.1.5(zod@4.6.7)
       '@krantho/seo':
         specifier: ^1.1.4
-        version: 1.1.5(react@19.3.1)
+        version: 1.1.6(react@19.3.1)
       '@krantho/static':
         specifier: ^1.1.4
-        version: 1.1.5(@krantho/seo@1.1.5(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)
+        version: 1.1.5(@krantho/seo@1.1.6(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)
       '@krantho/ui-react':
         specifier: ^1.1.4
         version: 1.1.5(react@19.3.1)
@@ -426,6 +426,9 @@ packages:
   '@krantho/core@1.1.5':
     resolution: {integrity: sha512-3LWglKDje5WT5mowQxCOqsKScYBaWO8Ygme0LIaAH0Pz11IBCc++RGXcMZRLJw7FV+YHaf0n27eSiZnMpEnszw==}
 
+  '@krantho/core@1.1.6':
+    resolution: {integrity: sha512-EGtxvUbGLpuJhbd9xWleYiySTP4oeMajM1xYBHSD4SKpBftepUT2O8V5GBaGnLTq8nMtbVNTGCWYK3zk8fVQlw==}
+
   '@krantho/persistence-fs@1.1.5':
     resolution: {integrity: sha512-KV9zWV8piNQgqZ4E2cxYB6Wu8lDoEMFDnrptKGZxOR/tYSBqKU9MYmUv1MsH5X32vxCtTh81UbTzwAN3b46h8A==}
 
@@ -443,8 +446,11 @@ packages:
   '@krantho/seo-shared@1.1.5':
     resolution: {integrity: sha512-BRZppGaIUgJ/mteNobqHaKX4qqvz/vZE9tNehAcdnLPwMdkTd3JFCxVr3Zy203qSz++37knJZXR2Bht6SC9fDg==}
 
-  '@krantho/seo@1.1.5':
-    resolution: {integrity: sha512-ARik4AguCcgE1d9E1z+lHYLNpnGeJo4Jh44i8pdoV7tfovaUcjuvv5mb34T8LB7f6U1getZKRPCEhWqnr4o0JA==}
+  '@krantho/seo-shared@1.1.6':
+    resolution: {integrity: sha512-BAqFJHSIvtA6ysodiHV1whFL+FBAwAdKF95J/TZahR95978sfOULT7ZLFPyDhpsxNZjkdpKxywQSTJzNZyJaRg==}
+
+  '@krantho/seo@1.1.6':
+    resolution: {integrity: sha512-9m0g4Q17x1QKrvNS+k9JOfGTIS1QRJD7qXB6Ifb3SWrItQTRmhwOEBDEBiCQeZXAJJTEnv36zmvBNihREZ/FPA==}
     peerDependencies:
       react: '>=19.0.0'
 
@@ -1169,6 +1175,11 @@ packages:
     engines: {node: '>= 20'}
     hasBin: true
 
+  marked@18.4.4:
+    resolution: {integrity: sha512-ckL5Z3LCJOwBqkBvc8CyXeLTQEuudO3UPs7aqAt//ffRQX8vsX/T5aIHmyl4ppMXUwQbZCRzGCQVtlYRgPbGkA==}
+    engines: {node: '>= 20'}
+    hasBin: true
+
   mdast-util-to-hast@13.2.2:
     resolution: {integrity: sha512-l2pnmOuqs+SGLVpTVXnRLQu5v1AzvDe181404fbXzzqObVxrAnnVxapAP27pUwzLBL/ABIkgUhGlPVU7QSvIFg==}
 
@@ -1476,7 +1487,7 @@ snapshots:
 
   '@krantho/ai@1.1.5': {}
 
-  '@krantho/api@1.1.5(@krantho/seo@1.1.5(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)':
+  '@krantho/api@1.1.5(@krantho/seo@1.1.6(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)':
     dependencies:
       '@krantho/ai': 1.1.5
       '@krantho/config': 1.1.5
@@ -1487,7 +1498,7 @@ snapshots:
       sharp: 0.35.6(@types/node@26.6.12)
       zod: 4.6.7
     optionalDependencies:
-      '@krantho/seo': 1.1.5(react@19.3.1)
+      '@krantho/seo': 1.1.6(react@19.3.1)
     transitivePeerDependencies:
       - '@types/node'
 
@@ -1500,6 +1511,11 @@ snapshots:
     dependencies:
       gray-matter: 4.0.3
       marked: 18.4.0
+
+  '@krantho/core@1.1.6':
+    dependencies:
+      gray-matter: 4.0.3
+      marked: 18.4.4
 
   '@krantho/persistence-fs@1.1.5':
     dependencies:
@@ -1531,15 +1547,17 @@ snapshots:
 
   '@krantho/seo-shared@1.1.5': {}
 
-  '@krantho/seo@1.1.5(react@19.3.1)':
+  '@krantho/seo-shared@1.1.6': {}
+
+  '@krantho/seo@1.1.6(react@19.3.1)':
     dependencies:
-      '@krantho/core': 1.1.5
-      '@krantho/seo-shared': 1.1.5
+      '@krantho/core': 1.1.6
+      '@krantho/seo-shared': 1.1.6
       react: 19.3.1
 
-  '@krantho/server@1.1.5(@krantho/seo@1.1.5(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)':
+  '@krantho/server@1.1.5(@krantho/seo@1.1.6(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)':
     dependencies:
-      '@krantho/api': 1.1.5(@krantho/seo@1.1.5(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)
+      '@krantho/api': 1.1.5(@krantho/seo@1.1.6(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)
       '@krantho/config': 1.1.5
       '@krantho/core': 1.1.5
       '@krantho/persistence': 1.1.5
@@ -1556,13 +1574,13 @@ snapshots:
       - '@types/node'
       - zod
 
-  '@krantho/static@1.1.5(@krantho/seo@1.1.5(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)':
+  '@krantho/static@1.1.5(@krantho/seo@1.1.6(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)':
     dependencies:
-      '@krantho/api': 1.1.5(@krantho/seo@1.1.5(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)
+      '@krantho/api': 1.1.5(@krantho/seo@1.1.6(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)
       '@krantho/config': 1.1.5
       '@krantho/core': 1.1.5
       '@krantho/schema': 1.1.5(zod@4.6.7)
-      '@krantho/server': 1.1.5(@krantho/seo@1.1.5(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)
+      '@krantho/server': 1.1.5(@krantho/seo@1.1.6(react@19.3.1))(@types/node@26.6.12)(zod@4.6.7)
       sharp: 0.35.6(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@aws-sdk/client-cloudfront'
@@ -2075,6 +2093,8 @@ snapshots:
   kind-of@6.0.3: {}
 
   marked@18.4.0: {}
+
+  marked@18.4.4: {}
 
   mdast-util-to-hast@13.2.2:
     dependencies:
