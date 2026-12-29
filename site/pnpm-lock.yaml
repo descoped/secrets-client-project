@@ -190,7 +190,7 @@ importers:
         version: 1.1.6
       '@krantho/schema':
         specifier: ^1.1.4
-        version: 1.1.5(zod@4.6.7)
+        version: 1.1.6(zod@4.6.7)
       '@krantho/seo':
         specifier: ^1.1.4
         version: 1.1.6(react@19.3.1)
@@ -420,9 +420,6 @@ packages:
       '@krantho/seo':
         optional: true
 
-  '@krantho/config@1.1.5':
-    resolution: {integrity: sha512-hQhcvvdsNyx/ngk6FaDgpTEKbwJhn1AgIZzQTp4lf/KnqiDuFxxqvUOi55sropergTcJsEkwjyTqK0beymuUmQ==}
-
   '@krantho/config@1.1.6':
     resolution: {integrity: sha512-6yqktqZQoX6iqgsBKMfUhKdPlCH0O38GHYM8gmery066lKggkrD9crNVb2JftKNjK9G04uPsurN7G+NX+XW6cQ==}
 
@@ -438,16 +435,8 @@ packages:
   '@krantho/persistence-sqlite@1.1.6':
     resolution: {integrity: sha512-2o5dclP/sV2u+/6d5XxH/fN39fL5/3RryD0BnsbGOOaophXrDmhh3NCBdrpJ77xFcOQwbnrtYKDKEgYBFcUACg==}
 
-  '@krantho/persistence@1.1.5':
-    resolution: {integrity: sha512-UkYbEjOyhSYZxEsTFwXmWYjtCGFm+Af1a4N1NW6Zp4qn8sjAUKWDHjzeDOnC2HdSFq3z0FnAqjyOBocppMeYlg==}
-
   '@krantho/persistence@1.1.6':
     resolution: {integrity: sha512-Oz03U01IxHFOh7IA1sEU+uj5q9FOv4YaNJU/tQiqtrdqFKEbeqzz90IKwjKHYWU947ct7jefa21Iik+28NNcvg==}
-
-  '@krantho/schema@1.1.5':
-    resolution: {integrity: sha512-iAnMmVL8AZ0Z6mpWKTzeufONPvrS3MoQsp8WAgWupxT/cn7bF1bH8dSzNi3MAMkyG7wUBkHmE9hk2tXLcoQ0bw==}
-    peerDependencies:
-      zod: ^4.4.3
 
   '@krantho/schema@1.1.6':
     resolution: {integrity: sha512-mboEsPL0wkjTGZqDsbRdvrvBRm9HNJyk17OLJ2rF2kt3UrxTjyLeOKE8eA0k2DuJwTmjVr64xtHSpTB0AjPUXQ==}
@@ -1513,11 +1502,6 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@krantho/config@1.1.5':
-    dependencies:
-      yaml: 2.9.1
-      zod: 4.6.7
-
   '@krantho/config@1.1.6':
     dependencies:
       yaml: 2.9.1
@@ -1547,25 +1531,11 @@ snapshots:
       '@krantho/seo-shared': 1.1.6
       better-sqlite3: 13.2.0
 
-  '@krantho/persistence@1.1.5':
-    dependencies:
-      '@krantho/core': 1.1.5
-      '@krantho/seo-shared': 1.1.5
-      yaml: 2.9.1
-
   '@krantho/persistence@1.1.6':
     dependencies:
       '@krantho/core': 1.1.6
       '@krantho/seo-shared': 1.1.6
       yaml: 2.9.1
-
-  '@krantho/schema@1.1.5(zod@4.6.7)':
-    dependencies:
-      '@krantho/core': 1.1.5
-      '@krantho/persistence': 1.1.5
-      '@krantho/seo-shared': 1.1.5
-      gray-matter: 4.0.3
-      zod: 4.6.7
 
   '@krantho/schema@1.1.6(zod@4.6.7)':
     dependencies:
